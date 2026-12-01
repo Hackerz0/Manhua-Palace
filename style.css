@@ -60,7 +60,8 @@ header a{
 .popular,
 .recently-updated,
 .completed,
-.genres{
+.genres,
+.home-genres{
     margin:10px;
 }
 
@@ -68,7 +69,8 @@ header a{
 .popular h2,
 .recently-updated h2,
 .completed h2,
-.genres h2{
+.genres h2,
+.home-genres h2{
     background-color:#333333;
     color:white;
     padding:8px;
@@ -93,6 +95,30 @@ header a{
     background-color:#BDBDBD;
 }
 
+.genre-chip{
+    padding:8px 12px;
+    background-color:silver;
+    color:black;
+    text-decoration:none;
+    border:1px solid #333333;
+    border-radius:5px;
+}
+
+.genre-chip:hover{
+    background-color:#BDBDBD;
+}
+
+.cover-placeholder{
+    box-sizing:border-box;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    height:200px;
+    background-color:#E6E6E6;
+    border:2px solid black;
+    border-radius:5px;
+}
+
 /* popular flash card*/
 .home-container{
     display:flex;
@@ -108,6 +134,7 @@ header a{
 }
 
 .home-img{
+    box-sizing:border-box;
     width:100%;
     height:200px;
     object-fit:cover;
