@@ -11,7 +11,7 @@ A mobile-friendly website for browsing and reading Manga, Manhwa and Manhua. It 
 - **Details page:** cover, status, chapters, genres, description and a chapter list, with a Back button.
 - **Reader:** pages are read by scrolling. The site remembers where you stopped, and the Details page then shows "Continue Reading".
 - **Library:** save a title with "Add to Library" and see it on the Library page. Remove a title from the Library page, or clear everything from Settings.
-- **Settings:** reader width and "remember where I stopped reading".
+- **Settings:** theme (Grey, Dark, Light or Follow my device), reader width and "remember where I stopped reading".
 - **Navigation:** a sidebar menu that closes with its Close button, by tapping outside it, by pressing Escape or by swiping left.
 - **Extra pages:** Genres, About, Contact and Privacy Policy.
 
@@ -49,6 +49,7 @@ Your library, settings and reading position are saved in your own browser (`loca
 ## Files
 
 - `style.css`: all the styles for every page.
+- `theme.js`: applies the saved theme before the page is drawn.
 - `script.js`: the sidebar, search and filters, library, settings, reader memory and header buttons.
 - `BlueWill.png`, `Dark.jpg`, `page_01.png`: sample images used while the site is being built.
 - `screenshots/`: the preview image above.
@@ -58,6 +59,5 @@ Your library, settings and reading position are saved in your own browser (`loca
 - Only one title (Blue Will) has a real Details page and chapter. The other titles are placeholders.
 - Ratings, review counts and dates on the sample titles are made-up numbers used to test the filters.
 - The Contact form is not connected, so messages cannot be sent.
-- The Theme setting is turned off for now.
 - Notifications and Profile show a "coming soon" message.
 - The Privacy Policy is a draft.

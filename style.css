@@ -906,3 +906,98 @@ div.reader-manhua > a{
   margin:12px 0 0;
   color:#DCDCDC;
 }
+
+
+/* Themes: the Grey look above is the default. Dark and Light only change colours. */
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --page:#121212; --text:#E8E8E8; --panel:#1E1E1E; --card:#262626; --btn:#3A3A3A; --btn-hover:#4D4D4D;
+  --btn-text:#F2F2F2; --line:#6B6B6B; --field:#2B2B2B; --title:#3A3A3A; --off-bg:#2E2E2E; --off-fg:#8C8C8C;
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --page:#F4F4F4; --text:#141414; --panel:#FFFFFF; --card:#E6E6E6; --btn:#E0E0E0; --btn-hover:#CFCFCF;
+  --btn-text:#141414; --line:#8A8A8A; --field:#FFFFFF; --title:#CFCFCF; --off-bg:#D4D4D4; --off-fg:#6E6E6E;
+}
+:is([data-theme="dark"],[data-theme="light"]) body{
+  background-color:var(--page);
+  color:var(--text);
+}
+:is([data-theme="dark"],[data-theme="light"]) .welcome-box,
+:is([data-theme="dark"],[data-theme="light"]) .empty-state,
+:is([data-theme="dark"],[data-theme="light"]) .setting-row,
+:is([data-theme="dark"],[data-theme="light"]) .cover-placeholder,
+:is([data-theme="dark"],[data-theme="light"]) .cover-box{
+  background-color:var(--panel);
+  border-color:var(--line);
+  color:var(--text);
+}
+:is([data-theme="dark"],[data-theme="light"]) .welcome-box h2,
+:is([data-theme="dark"],[data-theme="light"]) .welcome-box p,
+:is([data-theme="dark"],[data-theme="light"]) .detail-btn,
+:is([data-theme="dark"],[data-theme="light"]) .reader-btn,
+:is([data-theme="dark"],[data-theme="light"]) div.reader-manhua > a{
+  color:var(--text);
+}
+:is([data-theme="dark"],[data-theme="light"]) .start-btn,
+:is([data-theme="dark"],[data-theme="light"]) .genre-chip,
+:is([data-theme="dark"],[data-theme="light"]) .details-btn,
+:is([data-theme="dark"],[data-theme="light"]) .reading-btn,
+:is([data-theme="dark"],[data-theme="light"]) .start-reading-btn,
+:is([data-theme="dark"],[data-theme="light"]) .library-btn,
+:is([data-theme="dark"],[data-theme="light"]) .back-btn,
+:is([data-theme="dark"],[data-theme="light"]) .chapter-list a,
+:is([data-theme="dark"],[data-theme="light"]) .chapter-nav a,
+:is([data-theme="dark"],[data-theme="light"]) .reader-end a,
+:is([data-theme="dark"],[data-theme="light"]) .page-btn{
+  background-color:var(--btn);
+  color:var(--btn-text);
+  border-color:var(--line);
+}
+:is([data-theme="dark"],[data-theme="light"]) .start-btn:hover,
+:is([data-theme="dark"],[data-theme="light"]) .genre-chip:hover,
+:is([data-theme="dark"],[data-theme="light"]) .details-btn:hover,
+:is([data-theme="dark"],[data-theme="light"]) .reading-btn:hover,
+:is([data-theme="dark"],[data-theme="light"]) .start-reading-btn:hover,
+:is([data-theme="dark"],[data-theme="light"]) .library-btn:hover,
+:is([data-theme="dark"],[data-theme="light"]) .back-btn:hover,
+:is([data-theme="dark"],[data-theme="light"]) .chapter-list a:hover,
+:is([data-theme="dark"],[data-theme="light"]) .chapter-nav a:hover,
+:is([data-theme="dark"],[data-theme="light"]) .reader-end a:hover,
+:is([data-theme="dark"],[data-theme="light"]) .page-btn:hover{
+  background-color:var(--btn-hover);
+}
+:is([data-theme="dark"],[data-theme="light"]) .chapter-nav a.disabled,
+:is([data-theme="dark"],[data-theme="light"]) .page-btn:disabled{
+  background-color:var(--off-bg);
+  color:var(--off-fg);
+  border-color:var(--line);
+}
+:is([data-theme="dark"],[data-theme="light"]) .home-img,
+:is([data-theme="dark"],[data-theme="light"]) .novel-card,
+:is([data-theme="dark"],[data-theme="light"]) .manhua-details,
+:is([data-theme="dark"],[data-theme="light"]) .manhua-details-flex,
+:is([data-theme="dark"],[data-theme="light"]) .novel-top,
+:is([data-theme="dark"],[data-theme="light"]) .stat-box,
+:is([data-theme="dark"],[data-theme="light"]) .stats-box,
+:is([data-theme="dark"],[data-theme="light"]) .reader-manhua,
+:is([data-theme="dark"],[data-theme="light"]) .chapter-nav,
+:is([data-theme="dark"],[data-theme="light"]) .reader-content,
+:is([data-theme="dark"],[data-theme="light"]) .reader-end{
+  border-color:var(--line);
+}
+:is([data-theme="dark"],[data-theme="light"]) .novel-card{
+  background-color:var(--card);
+}
+:is([data-theme="dark"],[data-theme="light"]) .details-title{
+  background-color:var(--title);
+  color:var(--text);
+}
+:is([data-theme="dark"],[data-theme="light"]) .form-row input,
+:is([data-theme="dark"],[data-theme="light"]) .form-row textarea,
+:is([data-theme="dark"],[data-theme="light"]) .setting-row select{
+  background-color:var(--field);
+  color:var(--text);
+  border:1px solid var(--line);
+  border-radius:5px;
+}

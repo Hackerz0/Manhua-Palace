@@ -357,7 +357,8 @@ function getSettings() {
     const saved = loadData("mp_settings", {});
     return {
         remember: saved.remember !== false,
-        width: saved.width === "medium" ? "medium" : "full"
+        width: saved.width === "medium" ? "medium" : "full",
+        theme: ["grey", "dark", "light", "system"].includes(saved.theme) ? saved.theme : "grey"
     };
 }
 
@@ -465,17 +466,29 @@ const clearButton = document.getElementById("clear-library");
 if (clearButton) {
     const rememberBox = document.getElementById("remember-chapter");
     const widthSelect = document.getElementById("reader-width");
+    const themeSelect = document.getElementById("theme-select");
     const settings = getSettings();
 
     rememberBox.checked = settings.remember;
     widthSelect.value = settings.width;
+    themeSelect.value = settings.theme;
 
     function saveSettings() {
-        saveData("mp_settings", { remember: rememberBox.checked, width: widthSelect.value });
+        saveData("mp_settings", {
+            remember: rememberBox.checked,
+            width: widthSelect.value,
+            theme: themeSelect.value
+        });
     }
 
     rememberBox.addEventListener("change", saveSettings);
     widthSelect.addEventListener("change", saveSettings);
+    themeSelect.addEventListener("change", function () {
+        saveSettings();
+        if (window.applyTheme) {
+            window.applyTheme(themeSelect.value);
+        }
+    });
 
     clearButton.addEventListener("click", function () {
         if (window.confirm("Remove everything from your library?")) {
