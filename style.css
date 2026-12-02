@@ -420,6 +420,7 @@ footer a:hover{
 }
 .stats-box{
     flex:1;
+    min-width:0;
     border:1px solid gray;
     padding:10px;
     margin:0;
@@ -430,7 +431,9 @@ footer a:hover{
     text-align:center;
     text-decoration:none;
     display:block;
-    width:200px;
+    box-sizing:border-box;
+    width:100%;
+    max-width:200px;
     height:26px;
     margin-top:10px;
     font-size:120%;
@@ -438,6 +441,51 @@ footer a:hover{
     color:black;
     border:1px solid gray;
     border-radius:5px;
+}
+
+.details-genres{
+  padding-left:10px;
+}
+.back-btn{
+  display:inline-block;
+  margin:5px 10px;
+  padding:6px 16px;
+  text-decoration:none;
+  background-color:silver;
+  color:black;
+  border:1px solid gray;
+  border-radius:5px;
+}
+.back-btn:hover{
+  background-color:#BDBDBD;
+}
+.chapter-list,
+.related-manhua{
+  margin:10px;
+}
+.chapter-list h2,
+.related-manhua h2{
+  background-color:#333333;
+  color:white;
+  padding:8px;
+  border-radius:5px;
+}
+.chapter-list a{
+  display:block;
+  padding:10px;
+  margin-bottom:6px;
+  text-decoration:none;
+  background-color:silver;
+  color:black;
+  border:1px solid #333333;
+  border-radius:5px;
+}
+.chapter-list a:hover{
+  background-color:#BDBDBD;
+}
+.coming-soon{
+  text-align:center;
+  font-style:italic;
 }
 
 /*For reader.html*/
@@ -455,6 +503,7 @@ div.reader-manhua > a{
 
 .description{
   padding-left:10px;
+  padding-right:10px;
   padding-bottom:5px;
 }
 
