@@ -532,6 +532,13 @@ div.reader-manhua > a{
     font-size:18px;
     font-weight:bold;
 }
+.chapter-nav a.disabled{
+    background-color:#7F7F7F;
+    color:#444444;
+    border-color:#555555;
+    cursor:not-allowed;
+    pointer-events:none;
+}
 .chapter-nav a:hover{
     background-color:#BDBDBD;
 }
@@ -540,6 +547,28 @@ div.reader-manhua > a{
   border-block:2px solid #333333;
 
   height:auto;
+}
+
+.reader-end{
+    text-align:center;
+    padding:15px 10px;
+    border-bottom:2px solid #333333;
+}
+.reader-end p{
+    margin:0 0 8px;
+    font-weight:bold;
+}
+.reader-end a{
+    display:inline-block;
+    padding:6px 14px;
+    text-decoration:none;
+    background-color:silver;
+    color:black;
+    border:2px solid #333333;
+    border-radius:5px;
+}
+.reader-end a:hover{
+    background-color:#BDBDBD;
 }
 
 .reader-img{
