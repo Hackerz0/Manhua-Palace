@@ -19,3 +19,30 @@ sidebar.addEventListener("touchend", function(event) {
         sidebar.classList.remove("show");
     }
 });
+
+/* Close button inside the sidebar */
+const closeButton = document.createElement("button");
+closeButton.className = "sidebar-close";
+closeButton.textContent = "✕ Close";
+closeButton.setAttribute("aria-label", "Close menu");
+sidebar.prepend(closeButton);
+
+function closeSidebar() {
+    sidebar.classList.remove("show");
+}
+
+closeButton.addEventListener("click", closeSidebar);
+
+/* Close when tapping outside the sidebar */
+document.addEventListener("click", function (event) {
+    if (!event.target.closest("#sidebar, #header_btn")) {
+        closeSidebar();
+    }
+});
+
+/* Close with the Escape key */
+document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") {
+        closeSidebar();
+    }
+});
