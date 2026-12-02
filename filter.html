@@ -36,7 +36,7 @@
   <form id="filter-panel" class="filter-panel" hidden>
     <div class="search-row">
       <button type="submit" class="search-go">Search</button>
-      <input type="text" id="search-input" placeholder="Manhua, Manga or Manhwa name" autocomplete="off" aria-label="Search by name">
+      <input type="text" id="search-input" placeholder="Search Name" autocomplete="off" aria-label="Search by name">
     </div>
 
     <div class="field-grid order-grid">
@@ -68,14 +68,13 @@
     </div>
 
     <div class="field">
-      <span class="field-label">Stat Filter</span>
+      <label class="field-label" for="chapter-count">Chapter Count</label>
       <div class="stat-row">
-        <span class="stat-name">Chapters</span>
         <select id="chapter-mode" aria-label="Minimum or maximum chapters">
           <option value="min">Min</option>
           <option value="max">Max</option>
         </select>
-        <input type="number" id="chapter-count" min="0" step="1" inputmode="numeric" placeholder="Any number" aria-label="Number of chapters">
+        <input type="number" id="chapter-count" min="0" step="1" inputmode="numeric" placeholder="e.g. 50">
       </div>
     </div>
 
@@ -110,7 +109,6 @@
           <input type="radio" name="genre-mode" id="genre-mode-or" value="or"><label for="genre-mode-or">Or</label>
         </div>
       </div>
-      <p class="genre-hint">Tap once to include, twice to exclude, three times to clear.</p>
       <div class="genre-grid">
       <button type="button" class="tri" data-genre="action" data-state="off" aria-label="Action: not selected"><span class="tri-box" aria-hidden="true"></span><span class="tri-name">Action</span></button>
       <button type="button" class="tri" data-genre="adventure" data-state="off" aria-label="Adventure: not selected"><span class="tri-box" aria-hidden="true"></span><span class="tri-name">Adventure</span></button>

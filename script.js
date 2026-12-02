@@ -68,56 +68,103 @@ if (novelList) {
     const genreButtons = Array.from(panel.querySelectorAll(".tri"));
     const NEXT_STATE = { off: "include", include: "exclude", exclude: "off" };
     const STATE_WORDS = { off: "not selected", include: "included", exclude: "excluded" };
+    const EMPTY_STATE = {
+        text: "", status: "all", sort: "added", direction: "desc",
+        chapterMode: "min", chapterCount: "", rating: "0", reviews: "0",
+        genreMode: "and", genres: {}
+    };
+
+    /* The filters that are currently applied to the list */
+    let applied = EMPTY_STATE;
 
     function radioValue(name) {
         return panel.querySelector('input[name="' + name + '"]:checked').value;
-    }
-
-    function radioLabel(name) {
-        const radio = panel.querySelector('input[name="' + name + '"]:checked');
-        return panel.querySelector('label[for="' + radio.id + '"]').textContent;
     }
 
     function setRadio(name, value) {
         panel.querySelector('input[name="' + name + '"][value="' + value + '"]').checked = true;
     }
 
-    function selectedText(select) {
-        return select.options[select.selectedIndex].text;
+    function radioText(name, value) {
+        return panel.querySelector('label[for="' + name + "-" + value + '"]').textContent;
     }
 
-    function readNumber(input) {
-        if (input.value.trim() === "") {
+    function optionText(select, value) {
+        return Array.from(select.options).find(function (option) { return option.value === value; }).text;
+    }
+
+    function readNumber(text) {
+        if (text.trim() === "") {
             return null;
         }
-        const number = Number(input.value);
+        const number = Number(text);
         return isNaN(number) || number < 0 ? null : number;
     }
 
-    function genreName(button) {
-        return button.querySelector(".tri-name").textContent;
+    function genreButton(slug) {
+        return genreButtons.find(function (button) { return button.dataset.genre === slug; });
+    }
+
+    function genreName(slug) {
+        return genreButton(slug).querySelector(".tri-name").textContent;
     }
 
     function setGenreState(button, state) {
         button.dataset.state = state;
-        button.setAttribute("aria-label", genreName(button) + ": " + STATE_WORDS[state]);
+        button.setAttribute("aria-label", genreName(button.dataset.genre) + ": " + STATE_WORDS[state]);
     }
 
-    function genresIn(state) {
-        return genreButtons.filter(function (button) { return button.dataset.state === state; });
+    /* Read the form into a plain object, and write an object back into the form */
+    function readState() {
+        const genres = {};
+        genreButtons.forEach(function (button) {
+            if (button.dataset.state !== "off") {
+                genres[button.dataset.genre] = button.dataset.state;
+            }
+        });
+        return {
+            text: searchInput.value.trim(),
+            status: radioValue("status"),
+            sort: orderBy.value,
+            direction: radioValue("order"),
+            chapterMode: chapterMode.value,
+            chapterCount: chapterCount.value.trim(),
+            rating: minRating.value,
+            reviews: minReviews.value,
+            genreMode: radioValue("genre-mode"),
+            genres: genres
+        };
     }
 
-    function applyFilters() {
-        const text = searchInput.value.trim().toLowerCase();
-        const status = radioValue("status");
-        const direction = radioValue("order");
-        const sortKey = orderBy.value;
-        const chapterLimit = readNumber(chapterCount);
-        const ratingMin = Number(minRating.value);
-        const reviewsMin = Number(minReviews.value);
-        const genreMode = radioValue("genre-mode");
-        const included = genresIn("include").map(function (button) { return button.dataset.genre; });
-        const excluded = genresIn("exclude").map(function (button) { return button.dataset.genre; });
+    function writeState(state) {
+        searchInput.value = state.text;
+        setRadio("status", state.status);
+        orderBy.value = state.sort;
+        setRadio("order", state.direction);
+        chapterMode.value = state.chapterMode;
+        chapterCount.value = state.chapterCount;
+        minRating.value = state.rating;
+        minReviews.value = state.reviews;
+        setRadio("genre-mode", state.genreMode);
+        genreButtons.forEach(function (button) {
+            setGenreState(button, state.genres[button.dataset.genre] || "off");
+        });
+    }
+
+    function genresWith(state, wanted) {
+        return Object.keys(state.genres).filter(function (slug) { return state.genres[slug] === wanted; });
+    }
+
+    /* The only place the list is filtered: runs when Apply Filters is pressed */
+    function applyState(state) {
+        applied = state;
+
+        const text = state.text.toLowerCase();
+        const chapterLimit = readNumber(state.chapterCount);
+        const ratingMin = Number(state.rating);
+        const reviewsMin = Number(state.reviews);
+        const included = genresWith(state, "include");
+        const excluded = genresWith(state, "exclude");
 
         let shown = 0;
 
@@ -127,18 +174,18 @@ if (novelList) {
 
             let visible = title.includes(text);
 
-            if (visible && status !== "all") {
-                visible = card.dataset.status === status;
+            if (visible && state.status !== "all") {
+                visible = card.dataset.status === state.status;
             }
             if (visible && chapterLimit !== null) {
                 const chapters = Number(card.dataset.chapters);
-                visible = chapterMode.value === "min" ? chapters >= chapterLimit : chapters <= chapterLimit;
+                visible = state.chapterMode === "min" ? chapters >= chapterLimit : chapters <= chapterLimit;
             }
             if (visible) {
                 visible = Number(card.dataset.rating) >= ratingMin && Number(card.dataset.reviews) >= reviewsMin;
             }
             if (visible && included.length > 0) {
-                visible = genreMode === "and"
+                visible = state.genreMode === "and"
                     ? included.every(function (genre) { return cardGenres.includes(genre); })
                     : included.some(function (genre) { return cardGenres.includes(genre); });
             }
@@ -155,10 +202,10 @@ if (novelList) {
         /* Sort every card, then keep the "No manhua found" message last */
         cards
             .map(function (card, index) {
-                return { card: card, index: index, time: Date.parse(card.dataset[sortKey]) || 0 };
+                return { card: card, index: index, time: Date.parse(card.dataset[state.sort]) || 0 };
             })
             .sort(function (a, b) {
-                const difference = direction === "asc" ? a.time - b.time : b.time - a.time;
+                const difference = state.direction === "asc" ? a.time - b.time : b.time - a.time;
                 return difference !== 0 ? difference : a.index - b.index;
             })
             .forEach(function (item) {
@@ -167,81 +214,67 @@ if (novelList) {
 
         resultCount.textContent = "Showing " + shown + " manhua";
         noResults.hidden = shown !== 0;
-        buildChips();
+        buildChips(state);
     }
 
-    let pendingChips = [];
+    function commit() {
+        applyState(readState());
+    }
 
     function addChip(label, clear) {
-        pendingChips.push({ label: label, clear: clear });
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "chip";
+        chip.textContent = label + " ✕";
+        chip.setAttribute("aria-label", "Remove filter: " + label);
+        chip.addEventListener("click", function () {
+            writeState(applied);
+            clear();
+            commit();
+        });
+        chipBox.appendChild(chip);
     }
 
-    /* Only redraw the chips when they changed, so a tap on a chip is never lost */
-    function renderChips() {
-        const signature = pendingChips.map(function (item) { return item.label; }).join("|");
-        if (chipBox.dataset.signature === signature) {
-            return;
-        }
-        chipBox.dataset.signature = signature;
+    function buildChips(state) {
         chipBox.textContent = "";
 
-        pendingChips.forEach(function (item) {
-            const chip = document.createElement("button");
-            chip.type = "button";
-            chip.className = "chip";
-            chip.textContent = item.label + " ✕";
-            chip.setAttribute("aria-label", "Remove filter: " + item.label);
-            chip.addEventListener("click", function () {
-                item.clear();
-                applyFilters();
-            });
-            chipBox.appendChild(chip);
-        });
-    }
-
-    function buildChips() {
-        pendingChips = [];
-
-        const text = searchInput.value.trim();
-        if (text !== "") {
-            addChip('Search: "' + text + '"', function () { searchInput.value = ""; });
+        if (state.text !== "") {
+            addChip('Search: "' + state.text + '"', function () { searchInput.value = ""; });
         }
-        if (radioValue("status") !== "all") {
-            addChip("Status: " + radioLabel("status"), function () { setRadio("status", "all"); });
+        if (state.status !== "all") {
+            addChip("Status: " + radioText("status", state.status), function () { setRadio("status", "all"); });
         }
-        if (orderBy.value !== "added" || radioValue("order") !== "desc") {
-            addChip("Order: " + selectedText(orderBy) + ", " + radioLabel("order"), function () {
+        if (state.sort !== "added" || state.direction !== "desc") {
+            addChip("Order: " + optionText(orderBy, state.sort) + ", " + radioText("order", state.direction), function () {
                 orderBy.value = "added";
                 setRadio("order", "desc");
             });
         }
-        if (readNumber(chapterCount) !== null) {
-            addChip("Chapters: " + selectedText(chapterMode) + " " + readNumber(chapterCount), function () {
+        if (readNumber(state.chapterCount) !== null) {
+            addChip("Chapters: " + optionText(chapterMode, state.chapterMode) + " " + readNumber(state.chapterCount), function () {
                 chapterCount.value = "";
             });
         }
-        if (minRating.value !== "0") {
-            addChip("Rating: " + selectedText(minRating), function () { minRating.value = "0"; });
+        if (state.rating !== "0") {
+            addChip("Rating: " + optionText(minRating, state.rating), function () { minRating.value = "0"; });
         }
-        if (minReviews.value !== "0") {
-            addChip("Reviews: " + selectedText(minReviews), function () { minReviews.value = "0"; });
+        if (state.reviews !== "0") {
+            addChip("Reviews: " + optionText(minReviews, state.reviews), function () { minReviews.value = "0"; });
         }
 
-        const included = genresIn("include");
+        const included = genresWith(state, "include");
         if (included.length > 0) {
-            const joiner = radioValue("genre-mode") === "and" ? " and " : " or ";
+            const joiner = state.genreMode === "and" ? " and " : " or ";
             addChip("Genres: " + included.map(genreName).join(joiner), function () {
-                included.forEach(function (button) { setGenreState(button, "off"); });
+                included.forEach(function (slug) { setGenreState(genreButton(slug), "off"); });
             });
         }
-        const excluded = genresIn("exclude");
+        const excluded = genresWith(state, "exclude");
         if (excluded.length > 0) {
             addChip("Not: " + excluded.map(genreName).join(", "), function () {
-                excluded.forEach(function (button) { setGenreState(button, "off"); });
+                excluded.forEach(function (slug) { setGenreState(genreButton(slug), "off"); });
             });
         }
-
-        renderChips();
     }
 
     function setPanel(open) {
@@ -250,56 +283,41 @@ if (novelList) {
         editButton.textContent = open ? "Close Filters" : "Edit Filters";
     }
 
-    function clearAll() {
-        searchInput.value = "";
-        setRadio("status", "all");
-        orderBy.value = "added";
-        setRadio("order", "desc");
-        chapterMode.value = "min";
-        chapterCount.value = "";
-        minRating.value = "0";
-        minReviews.value = "0";
-        setRadio("genre-mode", "and");
-        genreButtons.forEach(function (button) { setGenreState(button, "off"); });
-    }
-
+    /* Closing the panel without pressing Apply drops the unapplied changes */
     editButton.addEventListener("click", function () {
+        if (!panel.hidden) {
+            writeState(applied);
+        }
         setPanel(panel.hidden);
-    });
-
-    panel.addEventListener("input", applyFilters);
-    panel.addEventListener("change", applyFilters);
-
-    panel.addEventListener("submit", function (event) {
-        event.preventDefault();
-        setPanel(false);
-        resultCount.scrollIntoView({ block: "start" });
     });
 
     genreButtons.forEach(function (button) {
         button.addEventListener("click", function () {
             setGenreState(button, NEXT_STATE[button.dataset.state]);
-            applyFilters();
         });
     });
 
+    panel.addEventListener("submit", function (event) {
+        event.preventDefault();
+        commit();
+        setPanel(false);
+        resultCount.scrollIntoView({ block: "start" });
+    });
+
     resetButton.addEventListener("click", function () {
-        clearAll();
-        applyFilters();
+        writeState(EMPTY_STATE);
+        commit();
     });
 
     /* Open with a genre already included, e.g. filter.html?genre=action */
     const wanted = new URLSearchParams(window.location.search).get("genre");
-    if (wanted) {
-        const match = genreButtons.find(function (button) {
-            return button.dataset.genre === wanted.toLowerCase();
-        });
-        if (match) {
-            setGenreState(match, "include");
-        }
+    if (wanted && genreButton(wanted.toLowerCase())) {
+        const genres = {};
+        genres[wanted.toLowerCase()] = "include";
+        writeState(Object.assign({}, EMPTY_STATE, { genres: genres }));
     }
 
-    applyFilters();
+    commit();
 }
 
 

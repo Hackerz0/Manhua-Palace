@@ -824,14 +824,6 @@ div.reader-manhua > a{
   align-items:center;
   gap:8px;
 }
-.stat-name{
-  flex:none;
-  padding:10px 12px;
-  font-size:14px;
-  background-color:silver;
-  color:black;
-  border-radius:5px;
-}
 .stat-row select{
   flex:none;
   width:auto;
@@ -848,11 +840,6 @@ div.reader-manhua > a{
 }
 .genre-head .field-label{
   margin:0;
-}
-.genre-hint{
-  margin:6px 0 0;
-  font-size:13px;
-  color:#DCDCDC;
 }
 .genre-grid{
   display:grid;

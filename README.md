@@ -6,7 +6,7 @@ A mobile-friendly website for browsing and reading Manga, Manhwa and Manhua. It 
 
 ## Features
 
-- **Browse and filter:** search by name, order by Addition Date or Update Date, and filter by status, number of chapters, minimum rating, minimum review count and genre. Each genre can be included or excluded, and included genres can match All (And) or Any (Or). Active filters show as chips you can remove.
+- **Browse and filter:** search by name, order by Addition Date or Update Date, and filter by status, number of chapters, minimum rating, minimum review count and genre. Each genre can be included or excluded, and included genres can match All (And) or Any (Or). Filters are applied when you press Apply Filters, and the active ones show as chips you can remove.
 - **Genre shortcuts:** the genre buttons on the Home and Genres pages open the Filter page with that genre already selected.
 - **Details page:** cover, status, chapters, genres, description and a chapter list, with a Back button.
 - **Reader:** pages are read by scrolling. The site remembers where you stopped, and the Details page then shows "Continue Reading".
