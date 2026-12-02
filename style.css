@@ -319,6 +319,10 @@ h1{
   background-color:white;
   
 }
+.genre-btn.active{
+  background-color:black;
+  color:white;
+}
 
 .novel-card{
     border:1px solid black;
