@@ -680,3 +680,29 @@ div.reader-manhua > a{
 .contact-form .page-btn{
   margin:0;
 }
+
+/*Header icons and message*/
+#header_btn svg,
+.right-buttons button svg{
+  display:block;
+  margin:0 auto;
+}
+#toast{
+  position:fixed;
+  left:50%;
+  bottom:20px;
+  transform:translateX(-50%);
+  max-width:80%;
+  padding:10px 16px;
+  background-color:black;
+  color:white;
+  border-radius:5px;
+  text-align:center;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 0.3s;
+  z-index:2000;
+}
+#toast.show{
+  opacity:1;
+}

@@ -332,3 +332,53 @@ if (readerContent) {
         });
     }
 }
+
+
+/* ---------- Header buttons ---------- */
+function showToast(message) {
+    let toast = document.getElementById("toast");
+    if (!toast) {
+        toast = document.createElement("div");
+        toast.id = "toast";
+        toast.setAttribute("role", "status");
+        document.body.appendChild(toast);
+    }
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(function () {
+        toast.classList.remove("show");
+    }, 2500);
+}
+
+const headerSearchButton = document.getElementById("search-btn");
+const pageSearchBox = document.getElementById("search-input");
+
+if (headerSearchButton) {
+    headerSearchButton.addEventListener("click", function () {
+        if (pageSearchBox) {
+            pageSearchBox.scrollIntoView({ block: "center" });
+            pageSearchBox.focus();
+        } else {
+            window.location.href = "filter.html?focus=search";
+        }
+    });
+}
+
+if (pageSearchBox && new URLSearchParams(window.location.search).get("focus") === "search") {
+    pageSearchBox.focus();
+}
+
+const notificationButton = document.getElementById("notification-btn");
+if (notificationButton) {
+    notificationButton.addEventListener("click", function () {
+        showToast("Notifications are coming soon.");
+    });
+}
+
+const profileButton = document.getElementById("profile-btn");
+if (profileButton) {
+    profileButton.addEventListener("click", function () {
+        showToast("Profiles are coming soon.");
+    });
+}
