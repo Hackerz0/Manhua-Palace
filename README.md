@@ -6,7 +6,7 @@ A mobile-friendly website for browsing and reading Manga, Manhwa and Manhua. It 
 
 ## Features
 
-- **Browse and filter:** search by title, filter by status (Completed, Ongoing, Hiatus, Cancelled) and by genre. When several genres are selected, a title must match all of them.
+- **Browse and filter:** search by name, order by Addition Date or Update Date, and filter by status, number of chapters, minimum rating, minimum review count and genre. Each genre can be included or excluded, and included genres can match All (And) or Any (Or). Active filters show as chips you can remove.
 - **Genre shortcuts:** the genre buttons on the Home and Genres pages open the Filter page with that genre already selected.
 - **Details page:** cover, status, chapters, genres, description and a chapter list, with a Back button.
 - **Reader:** pages are read by scrolling. The site remembers where you stopped, and the Details page then shows "Continue Reading".
@@ -56,6 +56,7 @@ Your library, settings and reading position are saved in your own browser (`loca
 ## Not finished yet
 
 - Only one title (Blue Will) has a real Details page and chapter. The other titles are placeholders.
+- Ratings, review counts and dates on the sample titles are made-up numbers used to test the filters.
 - The Contact form is not connected, so messages cannot be sent.
 - The Theme setting is turned off for now.
 - Notifications and Profile show a "coming soon" message.

@@ -25,53 +25,141 @@
   <a href="settings.html"><b>Settings</b></a>
 </div>
 <br>
-<div id="status-filter">
-  <h2>Browse &amp; Filter</h2>
-  
-  <div class="Search">
-  <label for="search-input">Search</label>
-  <input type="text" id="search-input" placeholder="Search manhua">
+<div id="finder">
+ <div class="finder-inner">
+  <div class="finder-bar">
+    <h2 class="finder-title">Browse Manhua</h2>
+    <button type="button" class="filter-btn" id="edit-filters" aria-expanded="false" aria-controls="filter-panel">Edit Filters</button>
   </div>
-  
+  <div id="filter-chips" class="filter-chips"></div>
 
-  
-  <details>
-    <summary>Status</summary>
-  <input type="checkbox" id="Completed" class="status-checkbox">
-  <label for="Completed">Completed</label>
-  <br>
-    <input type="checkbox" id="Ongoing" class="status-checkbox">
-  <label for="Ongoing">Ongoing</label>
-  <br>
-    <input type="checkbox" id="Hiatus" class="status-checkbox">
-  <label for="Hiatus">Hiatus</label>
-  <br>
-    <input type="checkbox" id="Cancelled" class="status-checkbox">
-  <label for="Cancelled">Cancelled</label>
-  <br>
-  </details>
-  
-  <details id="genre-class">
-  <summary>Genre</summary>
-  
-  <button class="genre-btn" id="Fantasy-btn">○</button> Fantasy<br>
-  <button class="genre-btn" id="Action-btn">○</button> Action<br>
-  <button class="genre-btn" id="Romance-btn">○</button> Romance<br>
-  <button class="genre-btn" id="Adventure-btn">○</button> Adventure<br>
-  <button class="genre-btn" id="Comedy-btn">○</button> Comedy<br>
-  <button class="genre-btn" id="Drama-btn">○</button> Drama<br>
-</details>
+  <form id="filter-panel" class="filter-panel" hidden>
+    <div class="search-row">
+      <button type="submit" class="search-go">Search</button>
+      <input type="text" id="search-input" placeholder="Manhua, Manga or Manhwa name" autocomplete="off" aria-label="Search by name">
+    </div>
 
-<div class="filter-actions">
-  <button class="filter-btn" id="reset-btn">Reset</button>
-  <span id="result-count">Showing 6 manhua</span>
-</div>
+    <div class="field-grid order-grid">
+      <div class="field">
+        <label class="field-label" for="order-by">Order by</label>
+        <select id="order-by">
+          <option value="added">Addition Date</option>
+          <option value="updated">Update Date</option>
+        </select>
+      </div>
+      <div class="field">
+        <span class="field-label" id="order-label">Order</span>
+        <div class="segmented " role="radiogroup">
+          <input type="radio" name="order" id="order-desc" value="desc" checked><label for="order-desc">Descending</label>
+          <input type="radio" name="order" id="order-asc" value="asc"><label for="order-asc">Ascending</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="field-label" id="status-label">Status</span>
+      <div class="segmented " role="radiogroup">
+          <input type="radio" name="status" id="status-all" value="all" checked><label for="status-all">All</label>
+          <input type="radio" name="status" id="status-ongoing" value="ongoing"><label for="status-ongoing">Ongoing</label>
+          <input type="radio" name="status" id="status-completed" value="completed"><label for="status-completed">Completed</label>
+          <input type="radio" name="status" id="status-hiatus" value="hiatus"><label for="status-hiatus">Hiatus</label>
+          <input type="radio" name="status" id="status-cancelled" value="cancelled"><label for="status-cancelled">Cancelled</label>
+        </div>
+    </div>
+
+    <div class="field">
+      <span class="field-label">Stat Filter</span>
+      <div class="stat-row">
+        <span class="stat-name">Chapters</span>
+        <select id="chapter-mode" aria-label="Minimum or maximum chapters">
+          <option value="min">Min</option>
+          <option value="max">Max</option>
+        </select>
+        <input type="number" id="chapter-count" min="0" step="1" inputmode="numeric" placeholder="Any number" aria-label="Number of chapters">
+      </div>
+    </div>
+
+    <div class="field-grid">
+      <div class="field">
+        <label class="field-label" for="min-rating">Minimum Rating</label>
+        <select id="min-rating">
+          <option value="0">Any</option>
+          <option value="1">1+</option>
+          <option value="2">2+</option>
+          <option value="3">3+</option>
+          <option value="4">4+</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="field-label" for="min-reviews">Minimum Review Count</label>
+        <select id="min-reviews">
+          <option value="0">Any</option>
+          <option value="1">1+</option>
+          <option value="10">10+</option>
+          <option value="50">50+</option>
+          <option value="100">100+</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field" role="group" aria-labelledby="genre-label">
+      <div class="genre-head">
+        <span class="field-label" id="genre-label">Genre</span>
+        <div class="segmented compact" role="radiogroup">
+          <input type="radio" name="genre-mode" id="genre-mode-and" value="and" checked><label for="genre-mode-and">And</label>
+          <input type="radio" name="genre-mode" id="genre-mode-or" value="or"><label for="genre-mode-or">Or</label>
+        </div>
+      </div>
+      <p class="genre-hint">Tap once to include, twice to exclude, three times to clear.</p>
+      <div class="genre-grid">
+      <button type="button" class="tri" data-genre="action" data-state="off" aria-label="Action: not selected"><span class="tri-box" aria-hidden="true"></span><span class="tri-name">Action</span></button>
+      <button type="button" class="tri" data-genre="adventure" data-state="off" aria-label="Adventure: not selected"><span class="tri-box" aria-hidden="true"></span><span class="tri-name">Adventure</span></button>
+      <button type="button" class="tri" data-genre="comedy" data-state="off" aria-label="Comedy: not selected"><span class="tri-box" aria-hidden="true"></span><span class="tri-name">Comedy</span></button>
+      <button type="button" class="tri" data-genre="drama" data-state="off" aria-label="Drama: not selected"><span class="tri-box" aria-hidden="true"></span><span class="tri-name">Drama</span></button>
+      <button type="button" class="tri" data-genre="ecchi" data-state="off" aria-label="Ecchi: not selected"><span class="tri-box" aria-hidden="true"></span><span class="tri-name">Ecchi</span></button>
+      <button type="button" class="tri" data-genre="fantasy" data-state="off" aria-label="Fantasy: not selected"><span class="tri-box" aria-hidden="true"></span><span class="tri-name">Fantasy</span></button>
+      <button type="button" class="tri" data-genre="game" data-state="off" aria-label="Game: not selected"><span class="tri-box" aria-hidden="true"></span><span class="tri-name">Game</span></button>
+      <button type="button" class="tri" data-genre="harem" data-state="off" aria-label="Harem: not selected"><span class="tri-box" aria-hidden="true"></span><span class="tri-name">Harem</span></button>
+      <button type="button" class="tri" data-genre="historical" data-state="off" aria-label="Historical: not selected"><span class="tri-box" aria-hidden="true"></span><span class="tri-name">Historical</span></button>
+      <button type="button" class="tri" data-genre="horror" data-state="off" aria-label="Horror: not selected"><span class="tri-box" aria-hidden="true"></span><span class="tri-name">Horror</span></button>
+      <button type="button" class="tri" data-genre="josei" data-state="off" aria-label="Josei: not selected"><span class="tri-box" aria-hidden="true"></span><span class="tri-name">Josei</span></button>
+      <button type="button" class="tri" data-genre="martial-arts" data-state="off" aria-label="Martial Arts: not selected"><span class="tri-box" aria-hidden="true"></span><span class="tri-name">Martial Arts</span></button>
+      <button type="button" class="tri" data-genre="mature" data-state="off" aria-label="Mature: not selected"><span class="tri-box" aria-hidden="true"></span><span class="tri-name">Mature</span></button>
+      <button type="button" class="tri" data-genre="mecha" data-state="off" aria-label="Mecha: not selected"><span class="tri-box" aria-hidden="true"></span><span class="tri-name">Mecha</span></button>
+      <button type="button" class="tri" data-genre="military" data-state="off" aria-label="Military: not selected"><span class="tri-box" aria-hidden="true"></span><span class="tri-name">Military</span></button>
+      <button type="button" class="tri" data-genre="mystery" data-state="off" aria-label="Mystery: not selected"><span class="tri-box" aria-hidden="true"></span><span class="tri-name">Mystery</span></button>
+      <button type="button" class="tri" data-genre="psychological" data-state="off" aria-label="Psychological: not selected"><span class="tri-box" aria-hidden="true"></span><span class="tri-name">Psychological</span></button>
+      <button type="button" class="tri" data-genre="romance" data-state="off" aria-label="Romance: not selected"><span class="tri-box" aria-hidden="true"></span><span class="tri-name">Romance</span></button>
+      <button type="button" class="tri" data-genre="school-life" data-state="off" aria-label="School Life: not selected"><span class="tri-box" aria-hidden="true"></span><span class="tri-name">School Life</span></button>
+      <button type="button" class="tri" data-genre="sci-fi" data-state="off" aria-label="Sci-Fi: not selected"><span class="tri-box" aria-hidden="true"></span><span class="tri-name">Sci-Fi</span></button>
+      <button type="button" class="tri" data-genre="shoujo" data-state="off" aria-label="Shoujo: not selected"><span class="tri-box" aria-hidden="true"></span><span class="tri-name">Shoujo</span></button>
+      <button type="button" class="tri" data-genre="shounen" data-state="off" aria-label="Shounen: not selected"><span class="tri-box" aria-hidden="true"></span><span class="tri-name">Shounen</span></button>
+      <button type="button" class="tri" data-genre="slice-of-life" data-state="off" aria-label="Slice of Life: not selected"><span class="tri-box" aria-hidden="true"></span><span class="tri-name">Slice of Life</span></button>
+      <button type="button" class="tri" data-genre="sports" data-state="off" aria-label="Sports: not selected"><span class="tri-box" aria-hidden="true"></span><span class="tri-name">Sports</span></button>
+      <button type="button" class="tri" data-genre="supernatural" data-state="off" aria-label="Supernatural: not selected"><span class="tri-box" aria-hidden="true"></span><span class="tri-name">Supernatural</span></button>
+      <button type="button" class="tri" data-genre="tragedy" data-state="off" aria-label="Tragedy: not selected"><span class="tri-box" aria-hidden="true"></span><span class="tri-name">Tragedy</span></button>
+      <button type="button" class="tri" data-genre="wuxia" data-state="off" aria-label="Wuxia: not selected"><span class="tri-box" aria-hidden="true"></span><span class="tri-name">Wuxia</span></button>
+      <button type="button" class="tri" data-genre="xianxia" data-state="off" aria-label="Xianxia: not selected"><span class="tri-box" aria-hidden="true"></span><span class="tri-name">Xianxia</span></button>
+      <button type="button" class="tri" data-genre="xuanhuan" data-state="off" aria-label="Xuanhuan: not selected"><span class="tri-box" aria-hidden="true"></span><span class="tri-name">Xuanhuan</span></button>
+      <button type="button" class="tri" data-genre="yaoi" data-state="off" aria-label="Yaoi: not selected"><span class="tri-box" aria-hidden="true"></span><span class="tri-name">Yaoi</span></button>
+      <button type="button" class="tri" data-genre="yuri" data-state="off" aria-label="Yuri: not selected"><span class="tri-box" aria-hidden="true"></span><span class="tri-name">Yuri</span></button>
+      </div>
+    </div>
+
+    <div class="panel-actions">
+      <button type="button" class="filter-btn outline" id="reset-btn">Clear</button>
+      <button type="submit" class="filter-btn primary">Apply Filters</button>
+    </div>
+  </form>
+
+  <p id="result-count" class="result-count">Showing 6 manhua</p>
+ </div>
 </div>
 <br>
 <main>
  <div id="novel-list">
    <!-- Novel 1 -->
-<div class="novel-card" data-status="ongoing" data-genres="action fantasy">
+<div class="novel-card" data-status="ongoing" data-genres="action fantasy" data-added="2026-12-01" data-updated="2026-12-01" data-chapters="1" data-rating="0" data-reviews="0">
   <h2 class="novel-title">Blue Will: The Endless Path</h2>
   <hr>
   <div class="novel-top">
@@ -83,7 +171,7 @@
     <div class="stat-box">Status: Ongoing</div>
     <div class="stat-box">Views: 1 </div>
     <div class="stat-box">Chapters: 1</div>
-    <div class="stat-box">Rating: ★ </div>
+    <div class="stat-box">Rating: ★ N/A</div>
      <div class="button-box"><a href="details.html" class="details-btn"> Details</a>
       <a href="reader.html" class="details-btn"> Start Reading</a>
       </div>
@@ -98,7 +186,7 @@
 </div>
 
 <!-- Novel 2 -->
-<div class="novel-card" data-status="ongoing" data-genres="action fantasy">
+<div class="novel-card" data-status="ongoing" data-genres="action fantasy martial-arts" data-added="2026-11-20" data-updated="2026-11-25" data-chapters="0" data-rating="4.6" data-reviews="35">
   <h2 class="novel-title">Manhua 2</h2>
   <hr>
   <div class="novel-top">
@@ -110,7 +198,7 @@
     <div class="stat-box">Status: Ongoing</div>
     <div class="stat-box">Views: 0</div>
     <div class="stat-box">Chapters: 0</div>
-    <div class="stat-box">Rating: ★</div>
+    <div class="stat-box">Rating: ★ 4.6 (35)</div>
      <div class="button-box"><a href="#" class="details-btn"> Details</a>
       <a href="#" class="details-btn"> Start Reading</a>
       </div>
@@ -118,7 +206,7 @@
     </div>
     <div class="main-bottom">
       <div class="genres">
-        Genres: Action, Fantasy</div>
+        Genres: Action, Fantasy, Martial Arts</div>
       <p><b>Description:</b> Description coming soon.</p>
      
       </div>
@@ -126,7 +214,7 @@
 
 
 <!-- Manhua 3 -->
-<div class="novel-card" data-status="ongoing" data-genres="romance drama">
+<div class="novel-card" data-status="ongoing" data-genres="romance drama school-life" data-added="2026-11-10" data-updated="2026-12-01" data-chapters="0" data-rating="4.2" data-reviews="80">
   <h2 class="novel-title">Manhua 3</h2>
   <hr>
   <div class="novel-top">
@@ -136,7 +224,7 @@
     <div class="stat-box">Status: Ongoing</div>
     <div class="stat-box">Views: 0</div>
     <div class="stat-box">Chapters: 0</div>
-    <div class="stat-box">Rating: ★</div>
+    <div class="stat-box">Rating: ★ 4.2 (80)</div>
      <div class="button-box"><a href="#" class="details-btn"> Details</a>
       <a href="#" class="details-btn"> Start Reading</a>
       </div>
@@ -144,13 +232,13 @@
     </div>
     <div class="main-bottom">
       <div class="genres">
-        Genres: Romance, Drama</div>
+        Genres: Romance, Drama, School Life</div>
       <p><b>Description:</b> Description coming soon.</p>
       </div>
 </div>
 
 <!-- Manhua 4 -->
-<div class="novel-card" data-status="hiatus" data-genres="adventure comedy">
+<div class="novel-card" data-status="hiatus" data-genres="adventure comedy slice-of-life" data-added="2026-10-15" data-updated="2026-11-30" data-chapters="0" data-rating="3.8" data-reviews="12">
   <h2 class="novel-title">Manhua 4</h2>
   <hr>
   <div class="novel-top">
@@ -160,7 +248,7 @@
     <div class="stat-box">Status: Hiatus</div>
     <div class="stat-box">Views: 0</div>
     <div class="stat-box">Chapters: 0</div>
-    <div class="stat-box">Rating: ★</div>
+    <div class="stat-box">Rating: ★ 3.8 (12)</div>
      <div class="button-box"><a href="#" class="details-btn"> Details</a>
       <a href="#" class="details-btn"> Start Reading</a>
       </div>
@@ -168,13 +256,13 @@
     </div>
     <div class="main-bottom">
       <div class="genres">
-        Genres: Adventure, Comedy</div>
+        Genres: Adventure, Comedy, Slice of Life</div>
       <p><b>Description:</b> Description coming soon.</p>
       </div>
 </div>
 
 <!-- Manhua 5 -->
-<div class="novel-card" data-status="completed" data-genres="action adventure">
+<div class="novel-card" data-status="completed" data-genres="action adventure sci-fi mecha" data-added="2026-09-01" data-updated="2026-10-20" data-chapters="0" data-rating="4.8" data-reviews="150">
   <h2 class="novel-title">Manhua 5</h2>
   <hr>
   <div class="novel-top">
@@ -184,7 +272,7 @@
     <div class="stat-box">Status: Completed</div>
     <div class="stat-box">Views: 0</div>
     <div class="stat-box">Chapters: 0</div>
-    <div class="stat-box">Rating: ★</div>
+    <div class="stat-box">Rating: ★ 4.8 (150)</div>
      <div class="button-box"><a href="#" class="details-btn"> Details</a>
       <a href="#" class="details-btn"> Start Reading</a>
       </div>
@@ -192,13 +280,13 @@
     </div>
     <div class="main-bottom">
       <div class="genres">
-        Genres: Action, Adventure</div>
+        Genres: Action, Adventure, Sci-Fi, Mecha</div>
       <p><b>Description:</b> Description coming soon.</p>
       </div>
 </div>
 
 <!-- Manhua 6 -->
-<div class="novel-card" data-status="cancelled" data-genres="fantasy drama">
+<div class="novel-card" data-status="cancelled" data-genres="fantasy drama tragedy" data-added="2026-08-05" data-updated="2026-08-20" data-chapters="0" data-rating="2.9" data-reviews="5">
   <h2 class="novel-title">Manhua 6</h2>
   <hr>
   <div class="novel-top">
@@ -208,7 +296,7 @@
     <div class="stat-box">Status: Cancelled</div>
     <div class="stat-box">Views: 0</div>
     <div class="stat-box">Chapters: 0</div>
-    <div class="stat-box">Rating: ★</div>
+    <div class="stat-box">Rating: ★ 2.9 (5)</div>
      <div class="button-box"><a href="#" class="details-btn"> Details</a>
       <a href="#" class="details-btn"> Start Reading</a>
       </div>
@@ -216,7 +304,7 @@
     </div>
     <div class="main-bottom">
       <div class="genres">
-        Genres: Fantasy, Drama</div>
+        Genres: Fantasy, Drama, Tragedy</div>
       <p><b>Description:</b> Description coming soon.</p>
       </div>
 </div>
