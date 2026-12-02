@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Manhua Palace</title>
+  <title>Browse Manhua - Manhua Palace</title>
   <link rel="stylesheet" href="style.css">
 </head>
 
@@ -21,16 +21,16 @@
   <div id="sidebar">
   <a href="#"><b>Home</b></a>
   <a href="#"><b>Library</b></a>
-  <a href="#"><b>Genre</b></a>
+  <a href="#"><b>Genres</b></a>
   <a href="#"><b>Settings</b></a>
 </div>
 <br>
 <div id="status-filter">
-  <h2>Status Filter</h2>
+  <h2>Browse &amp; Filter</h2>
   
   <div class="Search">
-  <summary>Search</summary>
-  <input type="text" placeholder="Search manhua">
+  <label for="search-input">Search</label>
+  <input type="text" id="search-input" placeholder="Search manhua">
   </div>
   
 
@@ -43,8 +43,8 @@
     <input type="checkbox" id="Ongoing" class="status-checkbox">
   <label for="Ongoing">Ongoing</label>
   <br>
-    <input type="checkbox" id="Hitas" class="status-checkbox">
-  <label for="Hitas">Hitas</label>
+    <input type="checkbox" id="Hiatus" class="status-checkbox">
+  <label for="Hiatus">Hiatus</label>
   <br>
     <input type="checkbox" id="Cancelled" class="status-checkbox">
   <label for="Cancelled">Cancelled</label>
@@ -57,13 +57,21 @@
   <button class="genre-btn" id="Fantasy-btn">○</button> Fantasy<br>
   <button class="genre-btn" id="Action-btn">○</button> Action<br>
   <button class="genre-btn" id="Romance-btn">○</button> Romance<br>
+  <button class="genre-btn" id="Adventure-btn">○</button> Adventure<br>
+  <button class="genre-btn" id="Comedy-btn">○</button> Comedy<br>
+  <button class="genre-btn" id="Drama-btn">○</button> Drama<br>
 </details>
+
+<div class="filter-actions">
+  <button class="filter-btn" id="reset-btn">Reset</button>
+  <span id="result-count">Showing 6 manhua</span>
+</div>
 </div>
 <br>
 <main>
  <div id="novel-list">
    <!-- Novel 1 -->
-<div class="novel-card">
+<div class="novel-card" data-status="ongoing" data-genres="action fantasy">
   <h2 class="novel-title">Blue Will: The Endless Path</h2>
   <hr>
   <div class="novel-top">
@@ -90,8 +98,8 @@
 </div>
 
 <!-- Novel 2 -->
-<div class="novel-card">
-  <h2 class="novel-title"> Manhua 2 </h2>
+<div class="novel-card" data-status="ongoing" data-genres="action fantasy">
+  <h2 class="novel-title">Manhua 2</h2>
   <hr>
   <div class="novel-top">
     <img class="img-placeholder"
@@ -111,13 +119,110 @@
     <div class="main-bottom">
       <div class="genres">
         Genres: Action, Fantasy</div>
-      <p><b>Description:</b>.... </p>
+      <p><b>Description:</b> Description coming soon.</p>
      
       </div>
 </div>
-   
-   
-   
+
+
+<!-- Manhua 3 -->
+<div class="novel-card" data-status="ongoing" data-genres="romance drama">
+  <h2 class="novel-title">Manhua 3</h2>
+  <hr>
+  <div class="novel-top">
+    <div class="cover-box">No Cover</div>
+
+    <div class="novel-info">
+    <div class="stat-box">Status: Ongoing</div>
+    <div class="stat-box">Views: 0</div>
+    <div class="stat-box">Chapters: 0</div>
+    <div class="stat-box">Rating: ★</div>
+     <div class="button-box"><a href="#" class="details-btn"> Details</a>
+      <a href="#" class="details-btn"> Start Reading</a>
+      </div>
+    </div>
+    </div>
+    <div class="main-bottom">
+      <div class="genres">
+        Genres: Romance, Drama</div>
+      <p><b>Description:</b> Description coming soon.</p>
+      </div>
+</div>
+
+<!-- Manhua 4 -->
+<div class="novel-card" data-status="hiatus" data-genres="adventure comedy">
+  <h2 class="novel-title">Manhua 4</h2>
+  <hr>
+  <div class="novel-top">
+    <div class="cover-box">No Cover</div>
+
+    <div class="novel-info">
+    <div class="stat-box">Status: Hiatus</div>
+    <div class="stat-box">Views: 0</div>
+    <div class="stat-box">Chapters: 0</div>
+    <div class="stat-box">Rating: ★</div>
+     <div class="button-box"><a href="#" class="details-btn"> Details</a>
+      <a href="#" class="details-btn"> Start Reading</a>
+      </div>
+    </div>
+    </div>
+    <div class="main-bottom">
+      <div class="genres">
+        Genres: Adventure, Comedy</div>
+      <p><b>Description:</b> Description coming soon.</p>
+      </div>
+</div>
+
+<!-- Manhua 5 -->
+<div class="novel-card" data-status="completed" data-genres="action adventure">
+  <h2 class="novel-title">Manhua 5</h2>
+  <hr>
+  <div class="novel-top">
+    <div class="cover-box">No Cover</div>
+
+    <div class="novel-info">
+    <div class="stat-box">Status: Completed</div>
+    <div class="stat-box">Views: 0</div>
+    <div class="stat-box">Chapters: 0</div>
+    <div class="stat-box">Rating: ★</div>
+     <div class="button-box"><a href="#" class="details-btn"> Details</a>
+      <a href="#" class="details-btn"> Start Reading</a>
+      </div>
+    </div>
+    </div>
+    <div class="main-bottom">
+      <div class="genres">
+        Genres: Action, Adventure</div>
+      <p><b>Description:</b> Description coming soon.</p>
+      </div>
+</div>
+
+<!-- Manhua 6 -->
+<div class="novel-card" data-status="cancelled" data-genres="fantasy drama">
+  <h2 class="novel-title">Manhua 6</h2>
+  <hr>
+  <div class="novel-top">
+    <div class="cover-box">No Cover</div>
+
+    <div class="novel-info">
+    <div class="stat-box">Status: Cancelled</div>
+    <div class="stat-box">Views: 0</div>
+    <div class="stat-box">Chapters: 0</div>
+    <div class="stat-box">Rating: ★</div>
+     <div class="button-box"><a href="#" class="details-btn"> Details</a>
+      <a href="#" class="details-btn"> Start Reading</a>
+      </div>
+    </div>
+    </div>
+    <div class="main-bottom">
+      <div class="genres">
+        Genres: Fantasy, Drama</div>
+      <p><b>Description:</b> Description coming soon.</p>
+      </div>
+</div>
+
+<p id="no-results" class="no-results" hidden>No manhua found.</p>
+
  </div> 
 </main>
 

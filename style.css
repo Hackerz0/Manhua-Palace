@@ -251,6 +251,49 @@ h1{
   padding-left:14px;
   padding-bottom:5px;
 }
+.Search label{
+  margin-right:6px;
+}
+.Search input{
+  flex:1;
+  max-width:300px;
+  box-sizing:border-box;
+}
+.filter-actions{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:10px 0 10px 14px;
+}
+.filter-btn{
+  padding:6px 14px;
+  background-color:silver;
+  color:black;
+  border:1px solid grey;
+  border-radius:5px;
+}
+.filter-btn:hover{
+  background-color:#BDBDBD;
+}
+.cover-box{
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  width:150px;
+  height:220px;
+  background-color:#E6E6E6;
+  color:black;
+}
+.no-results{
+  text-align:center;
+  font-weight:bold;
+  padding:20px;
+}
+.no-results[hidden]{
+  display:none;
+}
 .status-checkbox{
   background-color:#555555;
   padding:12px;
