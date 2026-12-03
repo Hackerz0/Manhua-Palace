@@ -846,3 +846,97 @@ if (headerBar) {
         }
     }, { passive: true });
 }
+
+/* ---------- Reader page: bottom bar and sliding panel ---------- */
+const readerBar = document.getElementById("reader-bar");
+if (readerBar) {
+    const readerPanel = document.getElementById("reader-panel");
+    const readerOverlay = document.getElementById("reader-overlay");
+    const readerTabs = Array.from(readerBar.querySelectorAll("button[data-tab]"));
+    const panelTabs = Array.from(readerPanel.querySelectorAll(".rp-tab"));
+    const percentText = document.getElementById("rp-percent");
+    let activeTab = null;
+
+    document.body.classList.add("has-reader-bar");
+
+    function updatePercent() {
+        const range = document.documentElement.scrollHeight - window.innerHeight;
+        const percent = range > 0 ? Math.min(100, Math.max(0, Math.round(window.scrollY / range * 100))) : 0;
+        percentText.textContent = percent + "%";
+    }
+
+    function closeReaderPanel() {
+        activeTab = null;
+        readerPanel.classList.remove("open");
+        readerOverlay.classList.remove("open");
+        readerTabs.forEach(function (tab) {
+            tab.classList.remove("active");
+            tab.setAttribute("aria-expanded", "false");
+        });
+    }
+
+    function openReaderPanel(name) {
+        activeTab = name;
+        panelTabs.forEach(function (tab) {
+            tab.hidden = tab.dataset.panel !== name;
+        });
+        readerTabs.forEach(function (tab) {
+            const on = tab.dataset.tab === name;
+            tab.classList.toggle("active", on);
+            tab.setAttribute("aria-expanded", on ? "true" : "false");
+        });
+        if (name === "read") {
+            updatePercent();
+        }
+        readerPanel.classList.add("open");
+        readerOverlay.classList.add("open");
+    }
+
+    readerTabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+            if (activeTab === tab.dataset.tab) {
+                closeReaderPanel();
+            } else {
+                openReaderPanel(tab.dataset.tab);
+            }
+        });
+    });
+
+    /* Tap outside the panel (on the dimmed page) to close it */
+    readerOverlay.addEventListener("click", closeReaderPanel);
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            closeReaderPanel();
+        }
+    });
+
+    /* Prev and Next stay off until the site has more than one chapter */
+    readerPanel.querySelectorAll(".rp-btn.disabled").forEach(function (link) {
+        link.addEventListener("click", function (event) { event.preventDefault(); });
+    });
+
+    /* Add to Library */
+    const panelLibraryButton = document.getElementById("rp-library");
+    function updatePanelLibraryButton() {
+        const saved = getLibrary().includes(panelLibraryButton.dataset.id);
+        panelLibraryButton.textContent = saved ? "− Remove from Library" : "+ Add to Library";
+    }
+    panelLibraryButton.addEventListener("click", function () {
+        const id = panelLibraryButton.dataset.id;
+        let library = getLibrary();
+        if (library.includes(id)) {
+            library = library.filter(function (other) { return other !== id; });
+        } else {
+            library.push(id);
+        }
+        saveData("mp_library", library);
+        updatePanelLibraryButton();
+    });
+    updatePanelLibraryButton();
+
+    window.addEventListener("scroll", function () {
+        if (activeTab === "read") {
+            updatePercent();
+        }
+    }, { passive: true });
+}
