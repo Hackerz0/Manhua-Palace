@@ -1190,6 +1190,7 @@ div.reader-manhua > a{
 :is([data-theme="dark"],[data-theme="light"]) #finder{
   background-color:var(--panel);
   color:var(--text);
+  border-top:1px solid var(--line);
   border-bottom:1px solid var(--line);
 }
 :is([data-theme="dark"],[data-theme="light"]) .finder-title,
