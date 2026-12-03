@@ -1308,3 +1308,21 @@ div.reader-manhua > a{
   font-size:64px;
   font-weight:bold;
 }
+
+/* ---------- Logo next to the site name ---------- */
+header a.brand{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-width:0;
+}
+.brand-logo{
+  flex:none;
+  width:26px;
+  height:26px;
+  border-radius:5px;
+}
+header a.brand h1{
+  margin:0;
+}
