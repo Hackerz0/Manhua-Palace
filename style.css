@@ -1301,3 +1301,10 @@ div.reader-manhua > a{
 :root[data-theme="dark"] .notification-item small{
   color:#BDBDBD;
 }
+
+/* ---------- 404 page ---------- */
+.error-code{
+  margin:0;
+  font-size:64px;
+  font-weight:bold;
+}
