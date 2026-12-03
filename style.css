@@ -1933,3 +1933,38 @@ header.header-hidden{
   color:var(--text);
   border-color:var(--line);
 }
+
+/* ---------- Side menu: colour themes (shown in Dark mode) ---------- */
+#sidebar .sidebar-colours{
+  margin:12px 8px 8px;
+  padding:12px;
+  border:1px solid var(--line, #6B6B6B);
+  border-radius:8px;
+}
+#sidebar .sidebar-colours[hidden]{
+  display:none;
+}
+.sidebar-colours-label{
+  margin-bottom:10px;
+  font-size:16px;
+  font-weight:bold;
+  color:white;
+}
+.sidebar-swatches{
+  display:flex;
+  justify-content:space-between;
+  gap:6px;
+}
+#sidebar .swatch{
+  width:36px;
+  height:36px;
+  padding:0;
+  background:linear-gradient(135deg, var(--sw1), var(--sw2));
+  border:2px solid var(--line, #6B6B6B);
+  border-radius:50%;
+  cursor:pointer;
+}
+#sidebar .swatch.active{
+  border-color:#FFFFFF;
+  box-shadow:0 0 0 2px var(--bar, #333333), 0 0 0 4px var(--accent-1, #4A90D9);
+}

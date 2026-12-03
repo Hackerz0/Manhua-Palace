@@ -88,17 +88,77 @@ menuThemeRow.appendChild(menuLightButton);
 menuThemeRow.appendChild(menuDarkButton);
 sidebar.appendChild(menuThemeRow);
 
+/* Colour themes: these appear only while Dark is chosen */
+const MENU_COLOURS = [
+    { value: "", name: "Black", from: "#1E1E1E", to: "#3A3A3A" },
+    { value: "blue", name: "Ocean", from: "#3B82F6", to: "#22D3EE" },
+    { value: "green", name: "Forest", from: "#22C55E", to: "#14B8A6" },
+    { value: "purple", name: "Royal", from: "#8B5CF6", to: "#EC4899" },
+    { value: "red", name: "Crimson", from: "#F43F5E", to: "#F97316" },
+    { value: "orange", name: "Sunset", from: "#FBBF24", to: "#F97316" }
+];
+const menuColourRow = document.createElement("div");
+menuColourRow.className = "sidebar-colours";
+menuColourRow.setAttribute("role", "group");
+menuColourRow.setAttribute("aria-label", "Colour theme");
+menuColourRow.hidden = true;
+
+const menuColourLabel = document.createElement("div");
+menuColourLabel.className = "sidebar-colours-label";
+menuColourLabel.textContent = "Colour";
+menuColourRow.appendChild(menuColourLabel);
+
+const menuSwatches = document.createElement("div");
+menuSwatches.className = "sidebar-swatches";
+MENU_COLOURS.forEach(function (colour) {
+    const swatch = document.createElement("button");
+    swatch.type = "button";
+    swatch.className = "swatch";
+    swatch.dataset.accent = colour.value;
+    swatch.style.setProperty("--sw1", colour.from);
+    swatch.style.setProperty("--sw2", colour.to);
+    swatch.setAttribute("aria-label", colour.name);
+    swatch.title = colour.name;
+    swatch.addEventListener("click", function () {
+        try {
+            const current = JSON.parse(localStorage.getItem("mp_settings") || "{}");
+            current.accent = colour.value;
+            localStorage.setItem("mp_settings", JSON.stringify(current));
+        } catch (error) {}
+        chooseMenuTheme("dark");
+    });
+    menuSwatches.appendChild(swatch);
+});
+menuColourRow.appendChild(menuSwatches);
+sidebar.appendChild(menuColourRow);
+
+function savedMenuAccent() {
+    try {
+        return JSON.parse(localStorage.getItem("mp_settings") || "{}").accent || "";
+    } catch (error) {
+        return "";
+    }
+}
+
 function showThemeSide() {
     const actual = document.documentElement.getAttribute("data-theme");
     menuLightButton.classList.toggle("active", actual === "light");
     menuDarkButton.classList.toggle("active", actual === "dark");
     menuLightButton.setAttribute("aria-pressed", actual === "light" ? "true" : "false");
     menuDarkButton.setAttribute("aria-pressed", actual === "dark" ? "true" : "false");
+
+    menuColourRow.hidden = actual !== "dark";
+    const accent = savedMenuAccent();
+    menuSwatches.querySelectorAll(".swatch").forEach(function (swatch) {
+        const on = swatch.dataset.accent === accent;
+        swatch.classList.toggle("active", on);
+        swatch.setAttribute("aria-pressed", on ? "true" : "false");
+    });
 }
 showThemeSide();
 
 /* Keeps the choice right when the Settings page or the device changes the theme */
-new MutationObserver(showThemeSide).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+new MutationObserver(showThemeSide).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-accent"] });
 
 function chooseMenuTheme(name) {
     try {
