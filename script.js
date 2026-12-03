@@ -20,18 +20,10 @@ sidebar.addEventListener("touchend", function(event) {
     }
 });
 
-/* Close button inside the sidebar */
-const closeButton = document.createElement("button");
-closeButton.className = "sidebar-close";
-closeButton.textContent = "✕ Close";
-closeButton.setAttribute("aria-label", "Close menu");
-sidebar.prepend(closeButton);
-
+/* The menu closes when you tap outside it, press Escape or swipe it away */
 function closeSidebar() {
     sidebar.classList.remove("show");
 }
-
-closeButton.addEventListener("click", closeSidebar);
 
 /* Light | Dark choice inside the menu */
 const menuThemeRow = document.createElement("div");

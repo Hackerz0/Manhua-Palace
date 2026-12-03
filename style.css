@@ -219,16 +219,6 @@ h1{
 #sidebar.show {
   left: 0;
 }
-#sidebar .sidebar-close {
-  display: block;
-  width: calc(100% - 16px);
-  margin: 8px;
-  padding: 12px;
-  font-size: 20px;
-  background-color: black;
-  color: white;
-  border: 1px solid #DCDCDC;
-}
 #sidebar a {
   display: block;
   background-color: #555555;
@@ -271,12 +261,7 @@ h1{
   background-color: #E0E0E0;
   color: #141414;
 }
-:root[data-theme="light"] #sidebar .sidebar-close {
-  background-color: #CFCFCF;
-  color: #141414;
-  border-color: #8A8A8A;
-}
-:root[data-theme="light"] #sidebar .sidebar-theme {
+:root[data-theme="light"] :root[data-theme="light"] #sidebar .sidebar-theme {
   border-color: #8A8A8A;
 }
 :root[data-theme="light"] .theme-side {
@@ -1842,4 +1827,43 @@ header.header-hidden{
 }
 .reader-content{
   cursor:pointer;
+}
+
+/* ---------- Header buttons and side menu follow the colour themes and have clear borders ---------- */
+:root[data-theme="dark"][data-accent] #header_btn,
+:root[data-theme="dark"][data-accent] #search-btn,
+:root[data-theme="dark"][data-accent] #profile-btn,
+:root[data-theme="dark"][data-accent] #notification-btn{
+  background-color:var(--btn);
+  color:var(--btn-text);
+  border:1px solid var(--line);
+}
+:root[data-theme="dark"][data-accent] #header_btn:hover,
+:root[data-theme="dark"][data-accent] #search-btn:hover,
+:root[data-theme="dark"][data-accent] #profile-btn:hover,
+:root[data-theme="dark"][data-accent] #notification-btn:hover{
+  background-color:var(--btn-hover);
+}
+:root[data-theme="dark"] #sidebar{
+  border-right:1px solid var(--line, #6B6B6B);
+}
+:root[data-theme="dark"] #sidebar a,
+:root[data-theme="dark"] #sidebar .sidebar-theme{
+  border:1px solid var(--line, #6B6B6B);
+  border-radius:8px;
+}
+:root[data-theme="dark"] .theme-side + .theme-side{
+  border-left:1px solid var(--line, #6B6B6B);
+}
+:root[data-theme="dark"][data-accent] .theme-side.active{
+  color:#FFFFFF;
+  background:linear-gradient(135deg, var(--accent-1), var(--accent-2));
+}
+:root[data-theme="light"] #sidebar a,
+:root[data-theme="light"] #sidebar .sidebar-theme{
+  border:1px solid #8A8A8A;
+  border-radius:8px;
+}
+:root[data-theme="light"] .theme-side + .theme-side{
+  border-left:1px solid #8A8A8A;
 }
