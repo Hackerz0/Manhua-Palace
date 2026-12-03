@@ -33,6 +33,46 @@ function closeSidebar() {
 
 closeButton.addEventListener("click", closeSidebar);
 
+/* Theme switcher inside the menu */
+const menuThemeLabel = document.createElement("label");
+menuThemeLabel.className = "sidebar-theme";
+menuThemeLabel.textContent = "Theme";
+
+const menuThemeSelect = document.createElement("select");
+menuThemeSelect.id = "menu-theme-select";
+[["grey", "Grey (default)"], ["dark", "Dark"], ["light", "Light"], ["system", "Follow my device"]].forEach(function (item) {
+    const option = document.createElement("option");
+    option.value = item[0];
+    option.textContent = item[1];
+    menuThemeSelect.appendChild(option);
+});
+menuThemeLabel.appendChild(menuThemeSelect);
+sidebar.appendChild(menuThemeLabel);
+
+try {
+    const savedMenuSettings = JSON.parse(localStorage.getItem("mp_settings") || "{}");
+    if (["grey", "dark", "light", "system"].indexOf(savedMenuSettings.theme) >= 0) {
+        menuThemeSelect.value = savedMenuSettings.theme;
+    }
+} catch (error) {
+    menuThemeSelect.value = "grey";
+}
+
+menuThemeSelect.addEventListener("change", function () {
+    try {
+        const current = JSON.parse(localStorage.getItem("mp_settings") || "{}");
+        current.theme = menuThemeSelect.value;
+        localStorage.setItem("mp_settings", JSON.stringify(current));
+    } catch (error) {}
+    if (window.applyTheme) {
+        window.applyTheme(menuThemeSelect.value);
+    }
+    const pageThemeSelect = document.getElementById("theme-select");
+    if (pageThemeSelect) {
+        pageThemeSelect.value = menuThemeSelect.value;
+    }
+});
+
 /* Close when tapping outside the sidebar */
 document.addEventListener("click", function (event) {
     if (!event.target.closest("#sidebar, #header_btn")) {
@@ -488,6 +528,7 @@ if (clearButton) {
         if (window.applyTheme) {
             window.applyTheme(themeSelect.value);
         }
+        menuThemeSelect.value = themeSelect.value;
     });
 
     clearButton.addEventListener("click", function () {
