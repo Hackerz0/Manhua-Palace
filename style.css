@@ -1064,7 +1064,7 @@ div.reader-manhua > a{
 
 /* ---------- Header popups (Notifications and Profile) ---------- */
 .header-popup{
-  position:absolute;
+  position:fixed;
   right:8px;
   width:min(280px, calc(100vw - 16px));
   z-index:1100;
@@ -1322,4 +1322,15 @@ header a.brand{
   width:26px;
   height:26px;
   border-radius:5px;
+}
+
+/* ---------- Header stays at the top, hides on scroll down, returns on scroll up ---------- */
+header{
+  position:sticky;
+  top:0;
+  z-index:900;
+  transition:transform 0.25s ease;
+}
+header.header-hidden{
+  transform:translateY(-100%);
 }

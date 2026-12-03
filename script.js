@@ -652,7 +652,7 @@ function makePopup(button, popup) {
         if (wasOpen) {
             return;
         }
-        popup.style.top = (headerBar.getBoundingClientRect().bottom + window.scrollY + 6) + "px";
+        popup.style.top = (headerBar.getBoundingClientRect().bottom + 6) + "px";
         popup.hidden = false;
         button.setAttribute("aria-expanded", "true");
         openPopup = { popup: popup, button: button };
@@ -815,4 +815,34 @@ if (notificationList) {
             renderNotifications();
         }
     });
+}
+
+/* ---------- Header hides when you scroll down and comes back when you scroll up ---------- */
+if (headerBar) {
+    let lastScrollY = window.scrollY;
+    let scrollTicking = false;
+
+    function updateHeader() {
+        const y = window.scrollY;
+        const headerHeight = headerBar.offsetHeight;
+        if (y <= headerHeight) {
+            headerBar.classList.remove("header-hidden");
+        } else if (y > lastScrollY + 8) {
+            headerBar.classList.add("header-hidden");
+            closePopup();
+        } else if (y < lastScrollY - 8) {
+            headerBar.classList.remove("header-hidden");
+        }
+        if (Math.abs(y - lastScrollY) > 8 || y <= headerHeight) {
+            lastScrollY = y;
+        }
+        scrollTicking = false;
+    }
+
+    window.addEventListener("scroll", function () {
+        if (!scrollTicking) {
+            scrollTicking = true;
+            window.requestAnimationFrame(updateHeader);
+        }
+    }, { passive: true });
 }
