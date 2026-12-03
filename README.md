@@ -27,7 +27,8 @@ A mobile-friendly website for browsing and reading Manga, Manhwa and Manhua. It 
 | Library | `library.html` |
 | Genres | `genres.html` |
 | Profile | `profile.html` |
-| Notifications | `notifications.html` |
+| Notifications (News) | `notifications.html` |
+| FAQ | `faq.html` |
 | Page not found (404) | `404.html` |
 | Settings | `settings.html` |
 | About | `about.html` |

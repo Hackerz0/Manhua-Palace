@@ -25,6 +25,49 @@ function closeSidebar() {
     sidebar.classList.remove("show");
 }
 
+/* Side menu: site name, a line, then the links (built here so every page shares one list) */
+const SIDEBAR_ICON = function (paths) {
+    return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
+};
+const SIDEBAR_LINKS = [
+    { label: "Home", href: "index.html", icon: SIDEBAR_ICON('<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>') },
+    { label: "News", href: "notifications.html", icon: SIDEBAR_ICON('<path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 01-3.4 0"/>') },
+    { label: "Library", href: "library.html", icon: SIDEBAR_ICON('<path d="M5 3h14v18l-7-4-7 4z"/>') },
+    { label: "Finder", href: "filter.html?focus=search", icon: SIDEBAR_ICON('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>') },
+    { label: "FAQ", href: "faq.html", icon: SIDEBAR_ICON('<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 115 0c0 1.5-2.5 2-2.5 3.5"/><path d="M12 17h.01"/>') }
+];
+
+sidebar.textContent = "";
+
+const sidebarHead = document.createElement("div");
+sidebarHead.className = "sidebar-head";
+sidebarHead.innerHTML = '<img src="favicon.svg" alt="" width="28" height="28"><span>Panel Atlas</span>';
+sidebar.appendChild(sidebarHead);
+
+const thisPage = window.location.pathname.split("/").pop() || "index.html";
+SIDEBAR_LINKS.forEach(function (item) {
+    const link = document.createElement("a");
+    link.className = "sidebar-link";
+    link.href = item.href;
+    link.innerHTML = item.icon + "<span></span>";
+    link.lastChild.textContent = item.label;
+    if (item.href.split("?")[0] === thisPage) {
+        link.classList.add("current");
+        link.setAttribute("aria-current", "page");
+    }
+    if (item.label === "Finder") {
+        /* Finder opens the search bar, the same as the search button in the header */
+        link.addEventListener("click", function (event) {
+            if (document.getElementById("search-input")) {
+                event.preventDefault();
+                closeSidebar();
+                focusSearchBox();
+            }
+        });
+    }
+    sidebar.appendChild(link);
+});
+
 /* Light | Dark choice inside the menu */
 const menuThemeRow = document.createElement("div");
 menuThemeRow.className = "sidebar-theme";
