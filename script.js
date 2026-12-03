@@ -857,7 +857,67 @@ if (readerBar) {
     const percentText = document.getElementById("rp-percent");
     let activeTab = null;
 
+    /* The chapters of this title (step 3 will move this into one data file) */
+    const CHAPTERS = [
+        { number: 1, title: "Chapter 1", href: "reader.html" }
+    ];
+    const CURRENT_CHAPTER = 1;
+    const currentIndex = CHAPTERS.findIndex(function (chapter) { return chapter.number === CURRENT_CHAPTER; });
+
     document.body.classList.add("has-reader-bar");
+
+    document.getElementById("rp-chapter").textContent = "Ch. " + CURRENT_CHAPTER + " / " + CHAPTERS.length;
+
+    /* Prev and Next work as soon as there is another chapter */
+    function setupStep(id, chapter) {
+        const link = document.getElementById(id);
+        if (chapter) {
+            link.href = chapter.href;
+            link.classList.remove("disabled");
+            link.removeAttribute("aria-disabled");
+        }
+    }
+    setupStep("rp-prev", CHAPTERS[currentIndex - 1]);
+    setupStep("rp-next", CHAPTERS[currentIndex + 1]);
+
+    /* Contents drawer: slides in from the left */
+    const contentsDrawer = document.getElementById("contents-drawer");
+    const contentsOverlay = document.getElementById("contents-overlay");
+    const contentsList = document.getElementById("contents-list");
+
+    CHAPTERS.forEach(function (chapter) {
+        const item = document.createElement("li");
+        const link = document.createElement("a");
+        link.href = chapter.href;
+        link.textContent = chapter.title;
+        if (chapter.number === CURRENT_CHAPTER) {
+            link.className = "current";
+            link.setAttribute("aria-current", "page");
+            link.addEventListener("click", function (event) {
+                event.preventDefault();
+                closeContents();
+            });
+        }
+        item.appendChild(link);
+        contentsList.appendChild(item);
+    });
+
+    function openContents() {
+        closeReaderPanel();
+        contentsDrawer.classList.add("open");
+        contentsDrawer.setAttribute("aria-hidden", "false");
+        contentsOverlay.classList.add("open");
+    }
+
+    function closeContents() {
+        contentsDrawer.classList.remove("open");
+        contentsDrawer.setAttribute("aria-hidden", "true");
+        contentsOverlay.classList.remove("open");
+    }
+
+    document.getElementById("rp-contents-btn").addEventListener("click", openContents);
+    document.getElementById("contents-close").addEventListener("click", closeContents);
+    contentsOverlay.addEventListener("click", closeContents);
 
     function updatePercent() {
         const range = document.documentElement.scrollHeight - window.innerHeight;
@@ -907,12 +967,17 @@ if (readerBar) {
     document.addEventListener("keydown", function (event) {
         if (event.key === "Escape") {
             closeReaderPanel();
+            closeContents();
         }
     });
 
-    /* Prev and Next stay off until the site has more than one chapter */
-    readerPanel.querySelectorAll(".rp-btn.disabled").forEach(function (link) {
-        link.addEventListener("click", function (event) { event.preventDefault(); });
+    /* A greyed-out Prev or Next does nothing */
+    readerPanel.querySelectorAll(".rp-nav .rp-btn").forEach(function (link) {
+        link.addEventListener("click", function (event) {
+            if (link.classList.contains("disabled")) {
+                event.preventDefault();
+            }
+        });
     });
 
     /* Add to Library */

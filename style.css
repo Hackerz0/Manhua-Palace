@@ -1520,3 +1520,125 @@ body.has-reader-bar{
 :root[data-theme="dark"] .rp-card-text small{
   color:#BDBDBD;
 }
+
+/* ---------- Reader: Contents drawer (slides in from the left) ---------- */
+.rp-contents-btn{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  margin-top:0;
+  margin-bottom:10px;
+}
+#contents-overlay{
+  position:fixed;
+  inset:0;
+  z-index:955;
+  background-color:rgba(0,0,0,0.45);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 0.25s ease;
+}
+#contents-overlay.open{
+  opacity:1;
+  pointer-events:auto;
+}
+#contents-drawer{
+  position:fixed;
+  top:0;
+  left:0;
+  bottom:0;
+  width:min(320px, 85vw);
+  z-index:960;
+  display:flex;
+  flex-direction:column;
+  background-color:#333333;
+  color:white;
+  transform:translateX(-100%);
+  visibility:hidden;
+  transition:transform 0.28s ease, visibility 0s linear 0.28s;
+}
+#contents-drawer.open{
+  transform:translateX(0);
+  visibility:visible;
+  transition:transform 0.28s ease, visibility 0s;
+}
+.cd-head{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 10px;
+  border-bottom:1px solid #6B6B6B;
+}
+.cd-back,
+.cd-close{
+  width:40px;
+  height:40px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:30px;
+  line-height:1;
+  font-family:inherit;
+  text-decoration:none;
+  color:inherit;
+  background:none;
+  border:0;
+  cursor:pointer;
+}
+.cd-title{
+  flex:1;
+  text-align:center;
+  font-size:20px;
+  font-weight:bold;
+}
+.cd-novel{
+  padding:10px 14px;
+  font-weight:bold;
+  border-bottom:1px solid #6B6B6B;
+  overflow-wrap:anywhere;
+}
+.cd-list{
+  flex:1;
+  margin:0;
+  padding:0;
+  list-style:none;
+  overflow-y:auto;
+}
+.cd-list a{
+  display:block;
+  padding:14px;
+  color:inherit;
+  text-decoration:none;
+  border-bottom:1px solid #4A4A4A;
+}
+.cd-list a:hover{
+  background-color:#4A4A4A;
+}
+.cd-list a.current{
+  font-weight:bold;
+  background-color:#4A4A4A;
+  border-left:4px solid #4A90D9;
+}
+:root[data-theme="light"] #contents-drawer{
+  background-color:#FFFFFF;
+  color:#141414;
+}
+:root[data-theme="light"] .cd-head,
+:root[data-theme="light"] .cd-novel{
+  border-bottom-color:#B5B5B5;
+}
+:root[data-theme="light"] .cd-list a{
+  border-bottom-color:#E0E0E0;
+}
+:root[data-theme="light"] .cd-list a:hover,
+:root[data-theme="light"] .cd-list a.current{
+  background-color:#E6E6E6;
+}
+:root[data-theme="dark"] #contents-drawer{
+  background-color:#1E1E1E;
+}
+:root[data-theme="dark"] .cd-list a:hover,
+:root[data-theme="dark"] .cd-list a.current{
+  background-color:#2E2E2E;
+}
