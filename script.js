@@ -673,11 +673,49 @@ document.addEventListener("keydown", function (event) {
 const ICON_PROFILE = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>';
 const ICON_SETTINGS = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>';
 
+function getNotifications() {
+    const list = loadData("mp_notifications", []);
+    return Array.isArray(list) ? list.filter(function (item) {
+        return item && typeof item.text === "string" && item.text;
+    }) : [];
+}
+
+function notificationTime(item) {
+    const date = new Date(item.time);
+    return isNaN(date.getTime()) ? "" : date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+}
+
 const notificationButton = document.getElementById("notification-btn");
 if (notificationButton) {
     const notificationPopup = document.createElement("div");
     notificationPopup.id = "notification-popup";
-    notificationPopup.innerHTML = '<div class="popup-title">Notifications</div><p class="popup-empty">No new notifications.</p>';
+
+    const notificationTitle = document.createElement("div");
+    notificationTitle.className = "popup-title";
+    notificationTitle.textContent = "Notifications";
+    notificationPopup.appendChild(notificationTitle);
+
+    const latest = getNotifications().slice(0, 3);
+    if (latest.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "popup-empty";
+        empty.textContent = "No new notifications.";
+        notificationPopup.appendChild(empty);
+    } else {
+        latest.forEach(function (item) {
+            const line = document.createElement("p");
+            line.className = "popup-note";
+            line.textContent = item.text;
+            notificationPopup.appendChild(line);
+        });
+    }
+
+    const seeAll = document.createElement("a");
+    seeAll.href = "notifications.html";
+    seeAll.className = "popup-link popup-all";
+    seeAll.textContent = "See all notifications";
+    notificationPopup.appendChild(seeAll);
+
     makePopup(notificationButton, notificationPopup);
 }
 
@@ -740,5 +778,41 @@ if (profileForm) {
         event.preventDefault();
         saveData("mp_profile", { name: nameInput.value.trim(), bio: bioInput.value.trim() });
         showToast("Profile saved.");
+    });
+}
+
+/* ---------- Notifications page ---------- */
+const notificationList = document.getElementById("notification-list");
+if (notificationList) {
+    const emptyBox = document.getElementById("notification-empty");
+    const clearNotifications = document.getElementById("clear-notifications");
+
+    function renderNotifications() {
+        const items = getNotifications();
+        notificationList.textContent = "";
+        items.forEach(function (item) {
+            const row = document.createElement("div");
+            row.className = "setting-row notification-item";
+            const text = document.createElement("span");
+            text.textContent = item.text;
+            row.appendChild(text);
+            const when = notificationTime(item);
+            if (when) {
+                const time = document.createElement("small");
+                time.textContent = when;
+                row.appendChild(time);
+            }
+            notificationList.appendChild(row);
+        });
+        emptyBox.hidden = items.length > 0;
+        clearNotifications.hidden = items.length === 0;
+    }
+    renderNotifications();
+
+    clearNotifications.addEventListener("click", function () {
+        if (window.confirm("Clear all notifications?")) {
+            saveData("mp_notifications", []);
+            renderNotifications();
+        }
     });
 }

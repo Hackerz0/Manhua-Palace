@@ -1269,3 +1269,35 @@ div.reader-manhua > a{
 :is([data-theme="dark"],[data-theme="light"]) .segmented input:focus-visible + label{
   outline-color:var(--text);
 }
+
+/* ---------- Notifications ---------- */
+.popup-note{
+  margin:0;
+  padding:10px;
+  border-bottom:1px solid #6B6B6B;
+  overflow-wrap:anywhere;
+}
+.popup-all{
+  justify-content:center;
+  margin-top:6px;
+  border-top:1px solid #6B6B6B;
+  border-radius:0 0 6px 6px;
+}
+.notification-item{
+  flex-direction:column;
+  align-items:flex-start;
+}
+.notification-item small{
+  color:#555555;
+}
+.empty-state[hidden],
+#clear-notifications[hidden]{
+  display:none;
+}
+:root[data-theme="light"] .popup-note,
+:root[data-theme="light"] .popup-all{
+  border-color:#B5B5B5;
+}
+:root[data-theme="dark"] .notification-item small{
+  color:#BDBDBD;
+}
