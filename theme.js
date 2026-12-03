@@ -12,9 +12,28 @@
         }
     }
 
+    var ACCENTS = ["blue", "green", "purple", "red", "orange"];
+
+    function savedAccent() {
+        try {
+            var settings = JSON.parse(localStorage.getItem("mp_settings") || "{}");
+            return ACCENTS.indexOf(settings.accent) >= 0 ? settings.accent : "";
+        } catch (error) {
+            return "";
+        }
+    }
+
     function applyTheme(name) {
         var actual = name === "system" ? (media && media.matches ? "dark" : "light") : name;
-        document.documentElement.setAttribute("data-theme", actual);
+        var root = document.documentElement;
+        root.setAttribute("data-theme", actual);
+        /* The colour themes (Ocean, Forest, Royal, Crimson, Sunset) only tint Dark mode */
+        var accent = savedAccent();
+        if (actual === "dark" && accent) {
+            root.setAttribute("data-accent", accent);
+        } else {
+            root.removeAttribute("data-accent");
+        }
         window.currentTheme = name;
     }
 

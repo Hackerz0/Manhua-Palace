@@ -409,7 +409,8 @@ function getSettings() {
         remember: saved.remember !== false,
         width: saved.width === "medium" ? "medium" : "full",
         theme: ["grey", "dark", "light", "system"].includes(saved.theme) ? saved.theme : "grey",
-        readerType: saved.readerType === "single" ? "single" : "infinite"
+        readerType: saved.readerType === "single" ? "single" : "infinite",
+        accent: ["blue", "green", "purple", "red", "orange"].includes(saved.accent) ? saved.accent : ""
     };
 }
 
@@ -1001,7 +1002,8 @@ if (readerBar) {
     const panelLibraryButton = document.getElementById("rp-library");
     function updatePanelLibraryButton() {
         const saved = getLibrary().includes(panelLibraryButton.dataset.id);
-        panelLibraryButton.textContent = saved ? "− Remove from Library" : "+ Add to Library";
+        panelLibraryButton.textContent = saved ? "\u2713 In Library" : "+ Add to Library";
+        panelLibraryButton.title = saved ? "Remove from Library" : "Add to Library";
         panelLibraryButton.classList.toggle("saved", saved);
     }
     panelLibraryButton.addEventListener("click", function () {
@@ -1127,14 +1129,28 @@ if (document.getElementById("reader-bar") && readerContent) {
                 button.setAttribute("aria-pressed", on ? "true" : "false");
             });
         });
+        const darkNow = document.documentElement.getAttribute("data-theme") === "dark";
+        panelBox.querySelectorAll(".swatch").forEach(function (swatch) {
+            const on = darkNow && swatch.dataset.accent === getSettings().accent;
+            swatch.classList.toggle("active", on);
+            swatch.setAttribute("aria-pressed", on ? "true" : "false");
+        });
         panelBox.querySelectorAll("input[data-setting]").forEach(function (box) {
             box.checked = getSettings()[box.dataset.setting];
         });
     }
     showChoices();
-    new MutationObserver(showChoices).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    new MutationObserver(showChoices).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-accent"] });
 
     panelBox.addEventListener("click", function (event) {
+        const swatch = event.target.closest(".swatch");
+        if (swatch) {
+            /* A colour theme is a Dark mode with a colour, so picking one switches to Dark */
+            saveReaderSetting("accent", swatch.dataset.accent);
+            chooseMenuTheme("dark");
+            showChoices();
+            return;
+        }
         const button = event.target.closest(".seg-btn");
         if (!button) {
             return;
