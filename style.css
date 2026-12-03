@@ -1642,3 +1642,97 @@ body.has-reader-bar{
 :root[data-theme="dark"] .cd-list a.current{
   background-color:#2E2E2E;
 }
+
+/* ---------- Reader: Display and Settings tabs ---------- */
+.rp-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:12px;
+}
+.rp-label{
+  flex:none;
+  font-size:16px;
+}
+.seg{
+  display:flex;
+  flex:1;
+  max-width:260px;
+  border:1px solid #7F7F7F;
+  border-radius:8px;
+  overflow:hidden;
+}
+.seg-btn{
+  flex:1;
+  padding:10px 6px;
+  font-size:15px;
+  font-family:inherit;
+  color:#141414;
+  background-color:white;
+  border:0;
+  border-left:1px solid #7F7F7F;
+  cursor:pointer;
+}
+.seg-btn:first-child{
+  border-left:0;
+}
+.seg-btn.active{
+  color:white;
+  background-color:#4A90D9;
+  font-weight:bold;
+}
+.rp-check{
+  justify-content:flex-start;
+  cursor:pointer;
+}
+.rp-check input{
+  width:20px;
+  height:20px;
+  flex:none;
+}
+:root[data-theme="light"] .seg{
+  border-color:#8A8A8A;
+}
+:root[data-theme="light"] .seg-btn{
+  background-color:#FFFFFF;
+  border-left-color:#8A8A8A;
+}
+:root[data-theme="light"] .seg-btn.active{
+  color:#FFFFFF;
+  background-color:#141414;
+}
+:root[data-theme="dark"] .seg{
+  border-color:#6B6B6B;
+}
+:root[data-theme="dark"] .seg-btn{
+  background-color:#2B2B2B;
+  color:#F2F2F2;
+  border-left-color:#6B6B6B;
+}
+:root[data-theme="dark"] .seg-btn.active{
+  color:#121212;
+  background-color:#F2F2F2;
+}
+
+/* ---------- Reader: Single page mode ---------- */
+.page-nav{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin:10px;
+}
+.page-nav[hidden]{
+  display:none;
+}
+.page-nav .page-btn{
+  margin:0;
+  padding:8px 12px;
+}
+.reader-img[hidden]{
+  display:none;
+}
+body.reader-single .reader-content{
+  cursor:pointer;
+}

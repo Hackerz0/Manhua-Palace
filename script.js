@@ -408,7 +408,8 @@ function getSettings() {
     return {
         remember: saved.remember !== false,
         width: saved.width === "medium" ? "medium" : "full",
-        theme: ["grey", "dark", "light", "system"].includes(saved.theme) ? saved.theme : "grey"
+        theme: ["grey", "dark", "light", "system"].includes(saved.theme) ? saved.theme : "grey",
+        readerType: saved.readerType === "single" ? "single" : "infinite"
     };
 }
 
@@ -517,22 +518,26 @@ if (clearButton) {
     const rememberBox = document.getElementById("remember-chapter");
     const widthSelect = document.getElementById("reader-width");
     const themeSelect = document.getElementById("theme-select");
+    const typeSelect = document.getElementById("reader-type");
     const settings = getSettings();
 
     rememberBox.checked = settings.remember;
     widthSelect.value = settings.width;
     themeSelect.value = settings.theme;
+    typeSelect.value = settings.readerType;
 
     function saveSettings() {
-        saveData("mp_settings", {
-            remember: rememberBox.checked,
-            width: widthSelect.value,
-            theme: themeSelect.value
-        });
+        const current = loadData("mp_settings", {});
+        current.remember = rememberBox.checked;
+        current.width = widthSelect.value;
+        current.theme = themeSelect.value;
+        current.readerType = typeSelect.value;
+        saveData("mp_settings", current);
     }
 
     rememberBox.addEventListener("change", saveSettings);
     widthSelect.addEventListener("change", saveSettings);
+    typeSelect.addEventListener("change", saveSettings);
     themeSelect.addEventListener("change", function () {
         saveSettings();
         if (window.applyTheme) {
@@ -550,37 +555,41 @@ if (clearButton) {
 /* ---------- Reader page: width and remembering where you stopped ---------- */
 const readerContent = document.querySelector(".reader-content");
 if (readerContent) {
-    const readerSettings = getSettings();
     const chapterKey = "blue-will-ch1";
 
-    if (readerSettings.width === "medium") {
+    window.applyReaderWidth = function () {
+        const medium = getSettings().width === "medium";
         readerContent.querySelectorAll(".reader-img").forEach(function (image) {
-            image.style.maxWidth = "600px";
+            image.style.maxWidth = medium ? "600px" : "";
         });
-    }
+    };
+    window.applyReaderWidth();
 
-    if (readerSettings.remember) {
+    if (getSettings().remember) {
         window.addEventListener("load", function () {
             const saved = loadData("mp_progress", {})[chapterKey];
-            if (saved > 0) {
+            if (saved > 0 && getSettings().readerType === "infinite") {
                 window.scrollTo(0, saved);
             }
         });
-
-        let timer = null;
-        window.addEventListener("scroll", function () {
-            clearTimeout(timer);
-            timer = setTimeout(function () {
-                const progress = loadData("mp_progress", {});
-                if (window.scrollY > 50) {
-                    progress[chapterKey] = Math.round(window.scrollY);
-                } else {
-                    delete progress[chapterKey];
-                }
-                saveData("mp_progress", progress);
-            }, 250);
-        });
     }
+
+    let timer = null;
+    window.addEventListener("scroll", function () {
+        if (!getSettings().remember || getSettings().readerType !== "infinite") {
+            return;
+        }
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+            const progress = loadData("mp_progress", {});
+            if (window.scrollY > 50) {
+                progress[chapterKey] = Math.round(window.scrollY);
+            } else {
+                delete progress[chapterKey];
+            }
+            saveData("mp_progress", progress);
+        }, 250);
+    });
 }
 
 
@@ -1004,4 +1013,133 @@ if (readerBar) {
             updatePercent();
         }
     }, { passive: true });
+}
+
+/* ---------- Reader page: Display and Settings tabs, Single page or Infinite scrolling ---------- */
+if (document.getElementById("reader-bar") && readerContent) {
+    const panelBox = document.getElementById("reader-panel");
+    const pageImages = Array.from(readerContent.querySelectorAll(".reader-img"));
+    let pageIndex = 0;
+
+    function saveReaderSetting(key, value) {
+        const current = loadData("mp_settings", {});
+        current[key] = value;
+        saveData("mp_settings", current);
+    }
+
+    /* Page buttons for Single page mode */
+    const pageNav = document.createElement("div");
+    pageNav.className = "page-nav";
+    pageNav.hidden = true;
+    pageNav.innerHTML = '<button type="button" class="page-btn" id="pn-prev"></button><span id="pn-count"></span><button type="button" class="page-btn" id="pn-next"></button>';
+    readerContent.insertAdjacentElement("afterend", pageNav);
+    const pnPrev = document.getElementById("pn-prev");
+    const pnNext = document.getElementById("pn-next");
+    const pnCount = document.getElementById("pn-count");
+
+    function chapterLink(id) {
+        const link = document.getElementById(id);
+        return link && !link.classList.contains("disabled") ? link.getAttribute("href") : null;
+    }
+
+    function showPage() {
+        pageImages.forEach(function (image, index) {
+            image.hidden = index !== pageIndex;
+        });
+        pnCount.textContent = "Page " + (pageIndex + 1) + " / " + pageImages.length;
+
+        const prevChapter = chapterLink("rp-prev");
+        const nextChapter = chapterLink("rp-next");
+        pnPrev.textContent = pageIndex > 0 ? "‹ Prev page" : "‹ Prev chapter";
+        pnPrev.disabled = pageIndex === 0 && !prevChapter;
+        pnNext.textContent = pageIndex < pageImages.length - 1 ? "Next page ›" : "Next chapter ›";
+        pnNext.disabled = pageIndex === pageImages.length - 1 && !nextChapter;
+    }
+
+    function goPage(step) {
+        const target = pageIndex + step;
+        if (target >= 0 && target < pageImages.length) {
+            pageIndex = target;
+            showPage();
+            readerContent.scrollIntoView({ block: "start" });
+        } else {
+            const link = chapterLink(step < 0 ? "rp-prev" : "rp-next");
+            if (link) {
+                window.location.href = link;
+            }
+        }
+    }
+    pnPrev.addEventListener("click", function () { goPage(-1); });
+    pnNext.addEventListener("click", function () { goPage(1); });
+
+    /* In Single page mode, tap the right side of a page for the next one and the left side for the previous one */
+    readerContent.addEventListener("click", function (event) {
+        if (getSettings().readerType !== "single") {
+            return;
+        }
+        const box = readerContent.getBoundingClientRect();
+        goPage(event.clientX < box.left + box.width * 0.35 ? -1 : 1);
+    });
+
+    function applyReaderType() {
+        const single = getSettings().readerType === "single";
+        document.body.classList.toggle("reader-single", single);
+        pageNav.hidden = !single;
+        if (single) {
+            showPage();
+        } else {
+            pageImages.forEach(function (image) { image.hidden = false; });
+        }
+    }
+    applyReaderType();
+
+    /* Segmented choices (Light | Dark, Single page | Infinite scrolling, Full | Medium) */
+    function currentChoice(name) {
+        if (name === "theme") {
+            return document.documentElement.getAttribute("data-theme");
+        }
+        return getSettings()[name];
+    }
+
+    function showChoices() {
+        panelBox.querySelectorAll(".seg").forEach(function (group) {
+            const now = currentChoice(group.dataset.seg);
+            group.querySelectorAll(".seg-btn").forEach(function (button) {
+                const on = button.dataset.value === now;
+                button.classList.toggle("active", on);
+                button.setAttribute("aria-pressed", on ? "true" : "false");
+            });
+        });
+        panelBox.querySelectorAll("input[data-setting]").forEach(function (box) {
+            box.checked = getSettings()[box.dataset.setting];
+        });
+    }
+    showChoices();
+    new MutationObserver(showChoices).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+    panelBox.addEventListener("click", function (event) {
+        const button = event.target.closest(".seg-btn");
+        if (!button) {
+            return;
+        }
+        const name = button.closest(".seg").dataset.seg;
+        if (name === "theme") {
+            chooseMenuTheme(button.dataset.value);
+        } else {
+            saveReaderSetting(name, button.dataset.value);
+            if (name === "readerType") {
+                applyReaderType();
+            } else if (name === "width") {
+                window.applyReaderWidth();
+            }
+        }
+        showChoices();
+    });
+
+    panelBox.addEventListener("change", function (event) {
+        const box = event.target.closest("input[data-setting]");
+        if (box) {
+            saveReaderSetting(box.dataset.setting, box.checked);
+        }
+    });
 }
