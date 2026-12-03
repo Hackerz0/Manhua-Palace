@@ -33,43 +33,48 @@ function closeSidebar() {
 
 closeButton.addEventListener("click", closeSidebar);
 
-/* Theme switcher inside the menu */
-const menuThemeLabel = document.createElement("label");
-menuThemeLabel.className = "sidebar-theme";
-menuThemeLabel.textContent = "Theme";
+/* Light / Dark switch inside the menu */
+const menuSwitchRow = document.createElement("div");
+menuSwitchRow.className = "sidebar-theme";
 
-const menuThemeSelect = document.createElement("select");
-menuThemeSelect.id = "menu-theme-select";
-[["grey", "Grey (default)"], ["dark", "Dark"], ["light", "Light"], ["system", "Follow my device"]].forEach(function (item) {
-    const option = document.createElement("option");
-    option.value = item[0];
-    option.textContent = item[1];
-    menuThemeSelect.appendChild(option);
-});
-menuThemeLabel.appendChild(menuThemeSelect);
-sidebar.appendChild(menuThemeLabel);
+const menuSwitchText = document.createElement("span");
+menuSwitchText.textContent = "Dark mode";
 
-try {
-    const savedMenuSettings = JSON.parse(localStorage.getItem("mp_settings") || "{}");
-    if (["grey", "dark", "light", "system"].indexOf(savedMenuSettings.theme) >= 0) {
-        menuThemeSelect.value = savedMenuSettings.theme;
-    }
-} catch (error) {
-    menuThemeSelect.value = "grey";
+const menuSwitch = document.createElement("button");
+menuSwitch.type = "button";
+menuSwitch.id = "menu-theme-switch";
+menuSwitch.className = "theme-switch";
+menuSwitch.setAttribute("role", "switch");
+menuSwitch.setAttribute("aria-label", "Dark mode");
+menuSwitch.innerHTML = '<span class="theme-switch-knob"></span>';
+
+menuSwitchRow.appendChild(menuSwitchText);
+menuSwitchRow.appendChild(menuSwitch);
+sidebar.appendChild(menuSwitchRow);
+
+function showSwitchState() {
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    menuSwitch.setAttribute("aria-checked", isDark ? "true" : "false");
+    menuSwitch.classList.toggle("on", isDark);
 }
+showSwitchState();
 
-menuThemeSelect.addEventListener("change", function () {
+/* Keeps the switch right when the Settings page or the device changes the theme */
+new MutationObserver(showSwitchState).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+menuSwitch.addEventListener("click", function () {
+    const next = menuSwitch.classList.contains("on") ? "light" : "dark";
     try {
         const current = JSON.parse(localStorage.getItem("mp_settings") || "{}");
-        current.theme = menuThemeSelect.value;
+        current.theme = next;
         localStorage.setItem("mp_settings", JSON.stringify(current));
     } catch (error) {}
     if (window.applyTheme) {
-        window.applyTheme(menuThemeSelect.value);
+        window.applyTheme(next);
     }
     const pageThemeSelect = document.getElementById("theme-select");
     if (pageThemeSelect) {
-        pageThemeSelect.value = menuThemeSelect.value;
+        pageThemeSelect.value = next;
     }
 });
 
@@ -528,7 +533,6 @@ if (clearButton) {
         if (window.applyTheme) {
             window.applyTheme(themeSelect.value);
         }
-        menuThemeSelect.value = themeSelect.value;
     });
 
     clearButton.addEventListener("click", function () {
