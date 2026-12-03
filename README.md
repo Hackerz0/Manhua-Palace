@@ -1,4 +1,4 @@
-# Manhua Palace
+# Panel Atlas
 
 A mobile-friendly website for browsing and reading Manga, Manhwa and Manhua. It is built with plain HTML, CSS and JavaScript, so it needs no installation and no server.
 
