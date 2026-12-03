@@ -873,8 +873,6 @@ if (readerBar) {
     const CURRENT_CHAPTER = 1;
     const currentIndex = CHAPTERS.findIndex(function (chapter) { return chapter.number === CURRENT_CHAPTER; });
 
-    document.body.classList.add("has-reader-bar");
-
     document.getElementById("rp-chapter").textContent = "Ch. " + CURRENT_CHAPTER + " / " + CHAPTERS.length;
 
     /* Prev and Next work as soon as there is another chapter */
@@ -928,23 +926,19 @@ if (readerBar) {
     document.getElementById("contents-close").addEventListener("click", closeContents);
     contentsOverlay.addEventListener("click", closeContents);
 
+    const hideButton = document.getElementById("rp-hide");
+    const progressBar = document.getElementById("rp-bar");
+    let lastTab = "read";
+
     function updatePercent() {
         const range = document.documentElement.scrollHeight - window.innerHeight;
         const percent = range > 0 ? Math.min(100, Math.max(0, Math.round(window.scrollY / range * 100))) : 0;
         percentText.textContent = percent + "%";
+        progressBar.style.width = percent + "%";
     }
 
-    function closeReaderPanel() {
-        activeTab = null;
-        readerPanel.classList.remove("open");
-        readerOverlay.classList.remove("open");
-        readerTabs.forEach(function (tab) {
-            tab.classList.remove("active");
-            tab.setAttribute("aria-expanded", "false");
-        });
-    }
-
-    function openReaderPanel(name) {
+    function showTab(name) {
+        lastTab = name;
         activeTab = name;
         panelTabs.forEach(function (tab) {
             tab.hidden = tab.dataset.panel !== name;
@@ -957,19 +951,33 @@ if (readerBar) {
         if (name === "read") {
             updatePercent();
         }
+    }
+
+    /* The menu is hidden while you read. Tapping the page slides it up from below. */
+    function openReaderPanel(name) {
+        showTab(name || lastTab);
         readerPanel.classList.add("open");
+        readerPanel.setAttribute("aria-hidden", "false");
+        readerBar.classList.add("open");
         readerOverlay.classList.add("open");
     }
 
+    function closeReaderPanel() {
+        activeTab = null;
+        readerPanel.classList.remove("open");
+        readerPanel.setAttribute("aria-hidden", "true");
+        readerBar.classList.remove("open");
+        readerOverlay.classList.remove("open");
+    }
+
+    window.readerMenu = { open: openReaderPanel, close: closeReaderPanel };
+
     readerTabs.forEach(function (tab) {
         tab.addEventListener("click", function () {
-            if (activeTab === tab.dataset.tab) {
-                closeReaderPanel();
-            } else {
-                openReaderPanel(tab.dataset.tab);
-            }
+            showTab(tab.dataset.tab);
         });
     });
+    hideButton.addEventListener("click", closeReaderPanel);
 
     /* Tap outside the panel (on the dimmed page) to close it */
     readerOverlay.addEventListener("click", closeReaderPanel);
@@ -994,6 +1002,7 @@ if (readerBar) {
     function updatePanelLibraryButton() {
         const saved = getLibrary().includes(panelLibraryButton.dataset.id);
         panelLibraryButton.textContent = saved ? "− Remove from Library" : "+ Add to Library";
+        panelLibraryButton.classList.toggle("saved", saved);
     }
     panelLibraryButton.addEventListener("click", function () {
         const id = panelLibraryButton.dataset.id;
@@ -1072,13 +1081,21 @@ if (document.getElementById("reader-bar") && readerContent) {
     pnPrev.addEventListener("click", function () { goPage(-1); });
     pnNext.addEventListener("click", function () { goPage(1); });
 
-    /* In Single page mode, tap the right side of a page for the next one and the left side for the previous one */
+    /* Tap the page to show the menu. In Single page mode the left side goes back a page, the right side goes forward, and the middle shows the menu. */
     readerContent.addEventListener("click", function (event) {
-        if (getSettings().readerType !== "single") {
-            return;
+        if (getSettings().readerType === "single") {
+            const box = readerContent.getBoundingClientRect();
+            const across = (event.clientX - box.left) / box.width;
+            if (across < 0.3) {
+                goPage(-1);
+                return;
+            }
+            if (across > 0.7) {
+                goPage(1);
+                return;
+            }
         }
-        const box = readerContent.getBoundingClientRect();
-        goPage(event.clientX < box.left + box.width * 0.35 ? -1 : 1);
+        window.readerMenu.open();
     });
 
     function applyReaderType() {
