@@ -1061,3 +1061,127 @@ div.reader-manhua > a{
   border:1px solid var(--line);
   border-radius:5px;
 }
+
+/* ---------- Header popups (Notifications and Profile) ---------- */
+.header-popup{
+  position:absolute;
+  right:8px;
+  width:min(280px, calc(100vw - 16px));
+  z-index:1100;
+  background-color:#333333;
+  color:white;
+  border:1px solid #DCDCDC;
+  border-radius:10px;
+  padding:8px;
+  box-shadow:0 4px 14px rgba(0,0,0,0.4);
+}
+.header-popup[hidden]{
+  display:none;
+}
+.popup-title{
+  font-weight:bold;
+  font-size:18px;
+  padding:8px 10px 10px;
+  border-bottom:1px solid #6B6B6B;
+  margin-bottom:6px;
+  overflow-wrap:anywhere;
+}
+.popup-empty{
+  margin:0;
+  padding:12px 10px;
+  color:#DCDCDC;
+}
+.popup-link{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:12px 10px;
+  color:white;
+  text-decoration:none;
+  font-size:18px;
+  border-radius:6px;
+}
+.popup-link:hover{
+  background-color:#555555;
+}
+:root[data-theme="light"] .header-popup{
+  background-color:#FFFFFF;
+  color:#141414;
+  border-color:#8A8A8A;
+}
+:root[data-theme="light"] .popup-title{
+  border-bottom-color:#B5B5B5;
+}
+:root[data-theme="light"] .popup-empty{
+  color:#444444;
+}
+:root[data-theme="light"] .popup-link{
+  color:#141414;
+}
+:root[data-theme="light"] .popup-link:hover{
+  background-color:#E0E0E0;
+}
+:root[data-theme="dark"] .header-popup{
+  background-color:#1E1E1E;
+}
+
+/* ---------- Profile page ---------- */
+.profile-top{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  margin:10px;
+}
+.avatar{
+  width:64px;
+  height:64px;
+  flex-shrink:0;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:30px;
+  font-weight:bold;
+  background-color:#333333;
+  color:white;
+}
+.profile-name{
+  font-size:20px;
+  font-weight:bold;
+  overflow-wrap:anywhere;
+}
+.profile-sub{
+  margin-top:4px;
+  color:#555555;
+}
+.profile-field{
+  flex-direction:column;
+  align-items:stretch;
+}
+.profile-field input,
+.profile-field textarea{
+  width:100%;
+  box-sizing:border-box;
+  padding:8px;
+  font-size:16px;
+  font-family:inherit;
+  border:1px solid #333333;
+  border-radius:5px;
+}
+:root[data-theme="dark"] .profile-sub{
+  color:#BDBDBD;
+}
+:root[data-theme="light"] .avatar{
+  background-color:#141414;
+  color:#FFFFFF;
+}
+:root[data-theme="dark"] .avatar{
+  background-color:#F2F2F2;
+  color:#121212;
+}
+:is([data-theme="dark"],[data-theme="light"]) .profile-field input,
+:is([data-theme="dark"],[data-theme="light"]) .profile-field textarea{
+  background-color:var(--field);
+  color:var(--text);
+  border-color:var(--line);
+}

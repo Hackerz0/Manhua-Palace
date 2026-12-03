@@ -627,16 +627,118 @@ if (pageSearchBox && new URLSearchParams(window.location.search).get("focus") ==
     focusSearchBox();
 }
 
+/* ---------- Header popups: Notifications and Profile ---------- */
+const headerBar = document.querySelector("header");
+let openPopup = null;
+
+function closePopup() {
+    if (openPopup) {
+        openPopup.popup.hidden = true;
+        openPopup.button.setAttribute("aria-expanded", "false");
+        openPopup = null;
+    }
+}
+
+function makePopup(button, popup) {
+    popup.className = "header-popup";
+    popup.hidden = true;
+    document.body.appendChild(popup);
+    button.setAttribute("aria-haspopup", "true");
+    button.setAttribute("aria-expanded", "false");
+
+    button.addEventListener("click", function () {
+        const wasOpen = openPopup && openPopup.popup === popup;
+        closePopup();
+        if (wasOpen) {
+            return;
+        }
+        popup.style.top = (headerBar.getBoundingClientRect().bottom + window.scrollY + 6) + "px";
+        popup.hidden = false;
+        button.setAttribute("aria-expanded", "true");
+        openPopup = { popup: popup, button: button };
+    });
+}
+
+document.addEventListener("click", function (event) {
+    if (openPopup && !event.target.closest(".header-popup, .right-buttons button")) {
+        closePopup();
+    }
+});
+document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") {
+        closePopup();
+    }
+});
+
+const ICON_PROFILE = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>';
+const ICON_SETTINGS = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>';
+
 const notificationButton = document.getElementById("notification-btn");
 if (notificationButton) {
-    notificationButton.addEventListener("click", function () {
-        showToast("Notifications are coming soon.");
-    });
+    const notificationPopup = document.createElement("div");
+    notificationPopup.id = "notification-popup";
+    notificationPopup.innerHTML = '<div class="popup-title">Notifications</div><p class="popup-empty">No new notifications.</p>';
+    makePopup(notificationButton, notificationPopup);
+}
+
+function getProfile() {
+    const saved = loadData("mp_profile", {});
+    return {
+        name: typeof saved.name === "string" ? saved.name.trim().slice(0, 24) : "",
+        bio: typeof saved.bio === "string" ? saved.bio.trim().slice(0, 120) : ""
+    };
 }
 
 const profileButton = document.getElementById("profile-btn");
 if (profileButton) {
-    profileButton.addEventListener("click", function () {
-        showToast("Profiles are coming soon.");
+    const profilePopup = document.createElement("div");
+    profilePopup.id = "profile-popup";
+
+    const popupName = document.createElement("div");
+    popupName.className = "popup-title";
+    popupName.textContent = getProfile().name || "Guest reader";
+    profilePopup.appendChild(popupName);
+
+    [["profile.html", ICON_PROFILE, "Profile"], ["settings.html", ICON_SETTINGS, "Settings"]].forEach(function (item) {
+        const link = document.createElement("a");
+        link.href = item[0];
+        link.className = "popup-link";
+        link.innerHTML = item[1];
+        const label = document.createElement("span");
+        label.textContent = item[2];
+        link.appendChild(label);
+        profilePopup.appendChild(link);
+    });
+    makePopup(profileButton, profilePopup);
+}
+
+/* ---------- Profile page ---------- */
+const profileForm = document.getElementById("profile-form");
+if (profileForm) {
+    const nameInput = document.getElementById("profile-name");
+    const bioInput = document.getElementById("profile-bio");
+    const avatar = document.getElementById("profile-avatar");
+    const shownName = document.getElementById("profile-shown-name");
+    const libraryCount = document.getElementById("profile-library-count");
+    const profile = getProfile();
+
+    nameInput.value = profile.name;
+    bioInput.value = profile.bio;
+
+    function showProfile() {
+        const name = nameInput.value.trim() || "Guest reader";
+        shownName.textContent = name;
+        avatar.textContent = nameInput.value.trim() ? nameInput.value.trim().charAt(0).toUpperCase() : "?";
+    }
+    showProfile();
+    nameInput.addEventListener("input", showProfile);
+
+    const count = getLibrary().length;
+    libraryCount.textContent = count + (count === 1 ? " title" : " titles") + " in your library";
+
+    profileForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        saveData("mp_profile", { name: nameInput.value.trim(), bio: bioInput.value.trim() });
+        showToast("Profile saved.");
     });
 }

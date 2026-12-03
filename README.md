@@ -11,6 +11,7 @@ A mobile-friendly website for browsing and reading Manga, Manhwa and Manhua. It 
 - **Details page:** cover, status, chapters, genres, description and a chapter list, with a Back button.
 - **Reader:** pages are read by scrolling. The site remembers where you stopped, and the Details page then shows "Continue Reading".
 - **Library:** save a title with "Add to Library" and see it on the Library page. Remove a title from the Library page, or clear everything from Settings.
+- **Profile:** the person icon in the header opens a small menu with Profile and Settings. The Profile page saves a display name and a short bio in your browser (no login yet). The bell icon opens Notifications.
 - **Settings:** theme (Grey, Dark, Light or Follow my device), reader width and "remember where I stopped reading".
 - **Navigation:** a sidebar menu that closes with its Close button, by tapping outside it, by pressing Escape or by swiping left.
 - **Extra pages:** Genres, About, Contact and Privacy Policy.
@@ -25,6 +26,7 @@ A mobile-friendly website for browsing and reading Manga, Manhwa and Manhua. It 
 | Reader | `reader.html` |
 | Library | `library.html` |
 | Genres | `genres.html` |
+| Profile | `profile.html` |
 | Settings | `settings.html` |
 | About | `about.html` |
 | Contact | `contact.html` |
