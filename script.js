@@ -33,50 +33,55 @@ function closeSidebar() {
 
 closeButton.addEventListener("click", closeSidebar);
 
-/* Light / Dark switch inside the menu */
-const menuSwitchRow = document.createElement("div");
-menuSwitchRow.className = "sidebar-theme";
+/* Light | Dark choice inside the menu */
+const menuThemeRow = document.createElement("div");
+menuThemeRow.className = "sidebar-theme";
+menuThemeRow.setAttribute("role", "group");
+menuThemeRow.setAttribute("aria-label", "Theme");
 
-const menuSwitchText = document.createElement("span");
-menuSwitchText.textContent = "Dark mode";
+const menuLightButton = document.createElement("button");
+menuLightButton.type = "button";
+menuLightButton.className = "theme-side";
+menuLightButton.textContent = "Light";
 
-const menuSwitch = document.createElement("button");
-menuSwitch.type = "button";
-menuSwitch.id = "menu-theme-switch";
-menuSwitch.className = "theme-switch";
-menuSwitch.setAttribute("role", "switch");
-menuSwitch.setAttribute("aria-label", "Dark mode");
-menuSwitch.innerHTML = '<span class="theme-switch-knob"></span>';
+const menuDarkButton = document.createElement("button");
+menuDarkButton.type = "button";
+menuDarkButton.className = "theme-side";
+menuDarkButton.textContent = "Dark";
 
-menuSwitchRow.appendChild(menuSwitchText);
-menuSwitchRow.appendChild(menuSwitch);
-sidebar.appendChild(menuSwitchRow);
+menuThemeRow.appendChild(menuLightButton);
+menuThemeRow.appendChild(menuDarkButton);
+sidebar.appendChild(menuThemeRow);
 
-function showSwitchState() {
-    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-    menuSwitch.setAttribute("aria-checked", isDark ? "true" : "false");
-    menuSwitch.classList.toggle("on", isDark);
+function showThemeSide() {
+    const actual = document.documentElement.getAttribute("data-theme");
+    menuLightButton.classList.toggle("active", actual === "light");
+    menuDarkButton.classList.toggle("active", actual === "dark");
+    menuLightButton.setAttribute("aria-pressed", actual === "light" ? "true" : "false");
+    menuDarkButton.setAttribute("aria-pressed", actual === "dark" ? "true" : "false");
 }
-showSwitchState();
+showThemeSide();
 
-/* Keeps the switch right when the Settings page or the device changes the theme */
-new MutationObserver(showSwitchState).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+/* Keeps the choice right when the Settings page or the device changes the theme */
+new MutationObserver(showThemeSide).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
-menuSwitch.addEventListener("click", function () {
-    const next = menuSwitch.classList.contains("on") ? "light" : "dark";
+function chooseMenuTheme(name) {
     try {
         const current = JSON.parse(localStorage.getItem("mp_settings") || "{}");
-        current.theme = next;
+        current.theme = name;
         localStorage.setItem("mp_settings", JSON.stringify(current));
     } catch (error) {}
     if (window.applyTheme) {
-        window.applyTheme(next);
+        window.applyTheme(name);
     }
     const pageThemeSelect = document.getElementById("theme-select");
     if (pageThemeSelect) {
-        pageThemeSelect.value = next;
+        pageThemeSelect.value = name;
     }
-});
+}
+
+menuLightButton.addEventListener("click", function () { chooseMenuTheme("light"); });
+menuDarkButton.addEventListener("click", function () { chooseMenuTheme("dark"); });
 
 /* Close when tapping outside the sidebar */
 document.addEventListener("click", function (event) {
