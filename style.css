@@ -1185,3 +1185,86 @@ div.reader-manhua > a{
   color:var(--text);
   border-color:var(--line);
 }
+
+/* ---------- Filter page in Light and Dark ---------- */
+:is([data-theme="dark"],[data-theme="light"]) #finder{
+  background-color:var(--panel);
+  color:var(--text);
+  border-bottom:1px solid var(--line);
+}
+:is([data-theme="dark"],[data-theme="light"]) .finder-title,
+:is([data-theme="dark"],[data-theme="light"]) .tri,
+:is([data-theme="dark"],[data-theme="light"]) .no-results{
+  color:var(--text);
+}
+:is([data-theme="dark"],[data-theme="light"]) .field-label,
+:is([data-theme="dark"],[data-theme="light"]) .result-count{
+  color:var(--text);
+}
+:is([data-theme="dark"],[data-theme="light"]) .filter-btn,
+:is([data-theme="dark"],[data-theme="light"]) .search-go,
+:is([data-theme="dark"],[data-theme="light"]) .segmented label{
+  background-color:var(--btn);
+  color:var(--btn-text);
+  border-color:var(--line);
+}
+:is([data-theme="dark"],[data-theme="light"]) .filter-btn:hover,
+:is([data-theme="dark"],[data-theme="light"]) .segmented label:hover{
+  background-color:var(--btn-hover);
+}
+:is([data-theme="dark"],[data-theme="light"]) #finder .filter-btn.outline{
+  background-color:var(--field);
+  color:var(--text);
+  border-color:var(--line);
+}
+:is([data-theme="dark"],[data-theme="light"]) #finder .filter-btn.primary{
+  background-color:var(--text);
+  color:var(--page);
+  border-color:var(--line);
+}
+:is([data-theme="dark"],[data-theme="light"]) .segmented input:checked + label,
+:is([data-theme="dark"],[data-theme="light"]) .segmented input:checked + label:hover{
+  background-color:var(--text);
+  color:var(--page);
+}
+:is([data-theme="dark"],[data-theme="light"]) .segmented,
+:is([data-theme="dark"],[data-theme="light"]) .search-row,
+:is([data-theme="dark"],[data-theme="light"]) .search-go,
+:is([data-theme="dark"],[data-theme="light"]) .panel-actions{
+  border-color:var(--line);
+}
+:is([data-theme="dark"],[data-theme="light"]) .filter-panel select,
+:is([data-theme="dark"],[data-theme="light"]) .filter-panel input[type="number"],
+:is([data-theme="dark"],[data-theme="light"]) .filter-panel .search-row input[type="text"],
+:is([data-theme="dark"],[data-theme="light"]) .search-row{
+  background-color:var(--field);
+  color:var(--text);
+  border-color:var(--line);
+}
+:is([data-theme="dark"],[data-theme="light"]) .filter-panel .search-row input[type="text"]{
+  border:0;
+}
+:is([data-theme="dark"],[data-theme="light"]) .tri-box{
+  background-color:var(--field);
+  border-color:var(--line);
+}
+:is([data-theme="dark"],[data-theme="light"]) .tri[data-state="include"] .tri-box{
+  background-color:#1B7F3B;
+  color:white;
+}
+:is([data-theme="dark"],[data-theme="light"]) .tri[data-state="exclude"] .tri-box{
+  background-color:#B3261E;
+  color:white;
+}
+:is([data-theme="dark"],[data-theme="light"]) .chip{
+  background-color:var(--btn);
+  color:var(--btn-text);
+  border-color:var(--line);
+}
+:is([data-theme="dark"],[data-theme="light"]) .chip:hover{
+  background-color:var(--btn-hover);
+}
+:is([data-theme="dark"],[data-theme="light"]) .tri:focus-visible,
+:is([data-theme="dark"],[data-theme="light"]) .segmented input:focus-visible + label{
+  outline-color:var(--text);
+}
