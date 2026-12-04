@@ -68,3 +68,7 @@ Your library, settings and reading position are saved in your own browser (`loca
 - The Contact form is not connected, so messages cannot be sent.
 - Notifications and Profile show a "coming soon" message.
 - The Privacy Policy is a draft.
+
+## License
+
+Copyright (c) 2026 Ansh Agrawal. All rights reserved. You may not copy, reuse or redistribute this site or its code without written permission. See the `LICENSE` file. Comics added by creators keep their own licenses.
