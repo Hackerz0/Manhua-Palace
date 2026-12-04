@@ -1736,7 +1736,7 @@ if (document.getElementById("reader-bar") && readerContent && ACTIVE_TITLE && AC
 /* ---------- Connection test: open any page with ?sbtest=1 ---------- */
 if (new URLSearchParams(window.location.search).get("sbtest") && window.sbGet) {
     window.sbGet("titles?select=id,name,approved").then(function (rows) {
-        showToast("Connected. Titles on the server: " + rows.length);
+        showToast("Connected. Titles on the server: " + rows.length + ". Using: " + (window.TITLES_SOURCE || "backup"));
     }, function (error) {
         showToast("Not connected: " + error.message);
     });
