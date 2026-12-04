@@ -1161,7 +1161,6 @@ if (profileForm) {
     const bioInput = document.getElementById("profile-bio");
     const avatar = document.getElementById("profile-avatar");
     const shownName = document.getElementById("profile-shown-name");
-    const libraryCount = document.getElementById("profile-library-count");
     const profile = getProfile();
 
     nameInput.value = profile.name;
@@ -1175,8 +1174,6 @@ if (profileForm) {
     showProfile();
     nameInput.addEventListener("input", showProfile);
 
-    const count = getLibrary().length;
-    libraryCount.textContent = count + (count === 1 ? " title" : " titles") + " in your library";
 
     profileForm.addEventListener("submit", function (event) {
         event.preventDefault();
@@ -1249,25 +1246,6 @@ if (profileForm) {
         chip.textContent = b[0];
         badgeBox.appendChild(chip);
     });
-
-    /* Continue reading: the last chapter with saved progress */
-    const contBox = document.getElementById("pf-continue");
-    const progress = loadData("mp_progress", {});
-    const keys = Object.keys(progress);
-    let shown = false;
-    keys.forEach(function (key) {
-        const match = /^(.*)-ch(\d+)$/.exec(key);
-        const item = match && (window.TITLES || []).find(function (t) { return t.id === match[1]; });
-        if (item && !shown) {
-            shown = true;
-            const link = document.createElement("a");
-            link.className = "pf-link";
-            link.href = chapterHref(item.id, match[2]);
-            link.textContent = item.name + ", chapter " + match[2];
-            contBox.appendChild(link);
-        }
-    });
-    if (!shown) { contBox.textContent = "Nothing yet. Open a chapter and it shows here."; }
 
     /* Reports saved on this device */
     const reportList = document.getElementById("pf-report-list");
@@ -1977,4 +1955,72 @@ if (new URLSearchParams(window.location.search).get("sbtest") && window.sbGet) {
     }, function (error) {
         showToast("Not connected: " + error.message);
     });
+}
+
+/* ---------- Creator tab: upload form (layout and checks only; sending comes with sign in) ---------- */
+const creatorForm = document.getElementById("cr-form");
+if (creatorForm) {
+    const MIN_PAGES = 10;
+    const MAX_FILE_BYTES = 10 * 1024 * 1024;
+    const OK_TYPES = ["image/webp", "image/jpeg", "image/png"];
+    const GENRES = ["Action", "Adventure", "Comedy", "Drama", "Fantasy", "Full Color", "Historical", "Horror", "Isekai", "Martial Arts", "Mystery", "Psychological", "Romance", "School Life", "Sci-Fi", "Slice of Life", "Sports", "Supernatural", "Tragedy", "Wuxia", "Xianxia", "Xuanhuan"];
+    const chosen = new Set();
+    const genreBox = document.getElementById("cr-genres");
+    const submit = document.getElementById("cr-submit");
+    const problems = document.getElementById("cr-problems");
+    const signInNote = document.getElementById("cr-signin-note");
+
+    GENRES.forEach(function (name) {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "rep-reason";
+        chip.setAttribute("aria-pressed", "false");
+        chip.textContent = name;
+        chip.addEventListener("click", function () {
+            if (chosen.has(name)) { chosen.delete(name); } else { chosen.add(name); }
+            chip.classList.toggle("active", chosen.has(name));
+            chip.setAttribute("aria-pressed", chosen.has(name) ? "true" : "false");
+            check();
+        });
+        genreBox.appendChild(chip);
+    });
+
+    function badFiles(list) {
+        return Array.from(list).filter(function (f) { return OK_TYPES.indexOf(f.type) === -1 || f.size > MAX_FILE_BYTES; });
+    }
+
+    function check() {
+        const list = [];
+        const val = function (id) { return document.getElementById(id).value.trim(); };
+        if (!val("cr-title")) { list.push("Add a title."); }
+        if (chosen.size === 0) { list.push("Pick at least one genre."); }
+        if (val("cr-summary").length < 20) { list.push("Write a summary of at least 20 letters."); }
+        const cover = document.getElementById("cr-cover").files;
+        if (cover.length !== 1) { list.push("Add one cover image."); }
+        else if (badFiles(cover).length) { list.push("The cover must be WebP, JPG or PNG, up to 10 MB."); }
+        const pages = document.getElementById("cr-pages").files;
+        document.getElementById("cr-page-count").textContent = pages.length + (pages.length === 1 ? " page" : " pages") + " added";
+        if (pages.length < MIN_PAGES) { list.push("Chapter 1 needs at least " + MIN_PAGES + " pages (you added " + pages.length + ")."); }
+        else if (badFiles(pages).length) { list.push("Every page must be WebP, JPG or PNG, up to 10 MB."); }
+        if (!document.getElementById("cr-rights").checked) { list.push("Confirm that you own this work or have permission."); }
+        problems.textContent = "";
+        list.forEach(function (text) {
+            const line = document.createElement("li");
+            line.textContent = text;
+            problems.appendChild(line);
+        });
+        const signedIn = isSignedIn();
+        signInNote.hidden = signedIn;
+        submit.disabled = !(signedIn && list.length === 0);
+    }
+
+    creatorForm.addEventListener("input", check);
+    creatorForm.addEventListener("change", check);
+    creatorForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        if (!submit.disabled) {
+            showToast("Sending uploads is not connected yet.");
+        }
+    });
+    check();
 }
