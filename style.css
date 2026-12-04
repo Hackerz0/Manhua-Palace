@@ -2062,7 +2062,7 @@ a.rp-tile{
   display:flex;
   align-items:center;
   gap:5px;
-  margin:5px 0 5px 6px;
+  margin:5px 6px 5px 0;
   padding:0 10px;
   font-size:13px;
   font-weight:700;
