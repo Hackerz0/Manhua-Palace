@@ -2286,3 +2286,9 @@ a.rp-tile{
 .reader-single .next-chapter{
   display:none;
 }
+
+.d-note{
+  margin:10px 0 0;
+  font-size:13px;
+  opacity:0.75;
+}

@@ -15,6 +15,8 @@ window.TITLES = [
     reviews: 0,
     views: 1,
     genres: ["Action", "Fantasy"],
+    license: "Sample content (testing only)",
+    source: "",
     summary: "Transported from Blue Star, Alex awakens the power of Blue Will, allowing him to claim the power of every foe he defeats. Follow his journey through a mystery filled world of danger, secrets, and endless growth.",
     cover: "titles/blue-will/cover.webp",
     chapters: [
@@ -26,7 +28,7 @@ window.TITLES = [
   {
     id: "series-2",
     name: "Series 2",
-    type: "Manhua",
+    type: "Manhwa",
     status: "Ongoing",
     added: "2026-11-20",
     updated: "2026-11-25",
@@ -34,6 +36,8 @@ window.TITLES = [
     reviews: 35,
     views: 0,
     genres: ["Action", "Fantasy", "Martial Arts"],
+    license: "Sample content (testing only)",
+    source: "",
     summary: "Description coming soon.",
     cover: "Dark.jpg",
     chapters: []
@@ -41,7 +45,7 @@ window.TITLES = [
   {
     id: "series-3",
     name: "Series 3",
-    type: "Manhua",
+    type: "Manga",
     status: "Ongoing",
     added: "2026-11-10",
     updated: "2026-12-01",
@@ -49,6 +53,8 @@ window.TITLES = [
     reviews: 80,
     views: 0,
     genres: ["Romance", "Drama", "School Life"],
+    license: "Sample content (testing only)",
+    source: "",
     summary: "Description coming soon.",
     cover: null,
     chapters: []
@@ -56,7 +62,7 @@ window.TITLES = [
   {
     id: "series-4",
     name: "Series 4",
-    type: "Manhua",
+    type: "Comic",
     status: "Hiatus",
     added: "2026-10-15",
     updated: "2026-11-30",
@@ -64,6 +70,8 @@ window.TITLES = [
     reviews: 12,
     views: 0,
     genres: ["Adventure", "Comedy", "Slice of Life"],
+    license: "Sample content (testing only)",
+    source: "",
     summary: "Description coming soon.",
     cover: null,
     chapters: []
@@ -71,7 +79,7 @@ window.TITLES = [
   {
     id: "series-5",
     name: "Series 5",
-    type: "Manhua",
+    type: "Webtoon",
     status: "Completed",
     added: "2026-09-01",
     updated: "2026-10-20",
@@ -79,6 +87,8 @@ window.TITLES = [
     reviews: 150,
     views: 0,
     genres: ["Action", "Adventure", "Sci-Fi"],
+    license: "Sample content (testing only)",
+    source: "",
     summary: "Description coming soon.",
     cover: null,
     chapters: []
@@ -94,6 +104,8 @@ window.TITLES = [
     reviews: 5,
     views: 0,
     genres: ["Fantasy", "Drama", "Tragedy"],
+    license: "Sample content (testing only)",
+    source: "",
     summary: "Description coming soon.",
     cover: null,
     chapters: []

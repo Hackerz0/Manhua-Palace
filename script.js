@@ -272,6 +272,7 @@ if (filterListBox) {
         const card = document.createElement("div");
         card.className = "novel-card";
         card.dataset.status = item.status.toLowerCase();
+        card.dataset.type = item.type.toLowerCase();
         card.dataset.genres = item.genres.map(slugOf).join(" ");
         card.dataset.added = item.added;
         card.dataset.updated = item.updated;
@@ -328,13 +329,14 @@ if (novelList) {
     const chapterCount = document.getElementById("chapter-count");
     const minRating = document.getElementById("min-rating");
     const minReviews = document.getElementById("min-reviews");
+    const typeSelect = document.getElementById("type-select");
     const resultCount = document.getElementById("result-count");
     const resetButton = document.getElementById("reset-btn");
     const genreButtons = Array.from(panel.querySelectorAll(".tri"));
     const NEXT_STATE = { off: "include", include: "exclude", exclude: "off" };
     const STATE_WORDS = { off: "not selected", include: "included", exclude: "excluded" };
     const EMPTY_STATE = {
-        text: "", status: "all", sort: "added", direction: "desc",
+        text: "", status: "all", type: "all", sort: "added", direction: "desc",
         chapterMode: "min", chapterCount: "", rating: "0", reviews: "0",
         genreMode: "and", genres: {}
     };
@@ -390,6 +392,7 @@ if (novelList) {
         return {
             text: searchInput.value.trim(),
             status: radioValue("status"),
+            type: typeSelect.value,
             sort: orderBy.value,
             direction: radioValue("order"),
             chapterMode: chapterMode.value,
@@ -404,6 +407,7 @@ if (novelList) {
     function writeState(state) {
         searchInput.value = state.text;
         setRadio("status", state.status);
+        typeSelect.value = state.type;
         orderBy.value = state.sort;
         setRadio("order", state.direction);
         chapterMode.value = state.chapterMode;
@@ -441,6 +445,9 @@ if (novelList) {
 
             if (visible && state.status !== "all") {
                 visible = card.dataset.status === state.status;
+            }
+            if (visible && state.type !== "all") {
+                visible = card.dataset.type === state.type;
             }
             if (visible && chapterLimit !== null) {
                 const chapters = Number(card.dataset.chapters);
@@ -508,6 +515,9 @@ if (novelList) {
         }
         if (state.status !== "all") {
             addChip("Status: " + radioText("status", state.status), function () { setRadio("status", "all"); });
+        }
+        if (state.type !== "all") {
+            addChip("Type: " + optionText(typeSelect, state.type), function () { typeSelect.value = "all"; });
         }
         if (state.sort !== "added" || state.direction !== "desc") {
             addChip("Order: " + optionText(orderBy, state.sort) + ", " + radioText("order", state.direction), function () {
@@ -580,6 +590,12 @@ if (novelList) {
         const genres = {};
         genres[wanted.toLowerCase()] = "include";
         writeState(Object.assign({}, EMPTY_STATE, { genres: genres }));
+    }
+
+    /* Or with a type already chosen, e.g. filter.html?type=manhwa */
+    const wantedType = new URLSearchParams(window.location.search).get("type");
+    if (wantedType && Array.from(typeSelect.options).some(function (o) { return o.value === wantedType.toLowerCase(); })) {
+        writeState(Object.assign({}, applied === EMPTY_STATE ? EMPTY_STATE : readState(), { type: wantedType.toLowerCase() }));
     }
 
     commit();
@@ -1605,6 +1621,19 @@ if (document.getElementById("details-report-btn") && ACTIVE_TITLE) {
     fill("summary", item.summary);
     ["type", "status", "author", "artist", "released", "language"].forEach(function (key) { fill("i-" + key, item[key]); });
     fill("i-count", String(item.chapters.length));
+    fill("i-license", item.license || "Not stated");
+    const sourceBox = document.querySelector('[data-f="i-source"]');
+    if (item.source && /^https?:\/\//.test(item.source)) {
+        const link = document.createElement("a");
+        link.href = item.source;
+        link.textContent = "Open source";
+        link.rel = "noopener noreferrer";
+        link.target = "_blank";
+        sourceBox.textContent = "";
+        sourceBox.appendChild(link);
+    } else {
+        sourceBox.textContent = item.source || "Not stated";
+    }
     const cover = document.querySelector('[data-f="cover"]');
     cover.src = item.cover;
     cover.alt = item.name + " cover";
