@@ -13,18 +13,18 @@
     <meta property="og:image" content="https://panel-atlas.github.io/og-image.jpg">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="robots" content="noindex">
-  <link rel="icon" href="favicon.svg?v=20261204q" type="image/svg+xml">
-  <link rel="icon" href="favicon-32.png?v=20261204q" sizes="32x32" type="image/png">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261204q">
-  <link rel="stylesheet" href="style.css?v=20261204q">
-  <script src="theme.js?v=20261204q"></script>
+  <link rel="icon" href="favicon.svg?v=20261204r" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png?v=20261204r" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261204r">
+  <link rel="stylesheet" href="style.css?v=20261204r">
+  <script src="theme.js?v=20261204r"></script>
 </head>
 
 <body>
 
 <header>
   <button id="header_btn" aria-label="Open menu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-  <a href="index.html" class="brand"><img src="favicon.svg?v=20261204q" alt="" class="brand-logo" width="26" height="26"><h1>Panel Atlas</h1></a>
+  <a href="index.html" class="brand"><img src="favicon.svg?v=20261204r" alt="" class="brand-logo" width="26" height="26"><h1>Panel Atlas</h1></a>
 <div class="right-buttons">
   <button id="search-btn" aria-label="Search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
   <button id="notification-btn" aria-label="Notifications"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0112 0c0 6 2 7 2 7H4s2-1 2-7z"/><path d="M10 20a2 2 0 004 0"/></svg></button>
@@ -35,30 +35,158 @@
 <div id="sidebar"></div>
 
 <main>
-<section class="page-box">
-  <h2 class="page-title">Profile</h2>
+<section class="page-box pf">
 
-  <div class="profile-top">
-    <div class="avatar" id="profile-avatar" aria-hidden="true">?</div>
-    <div>
-      <div class="profile-name" id="profile-shown-name">Guest reader</div>
-      <div class="profile-sub" id="profile-library-count">0 titles in your library</div>
+  <div class="pf-banner">
+    <span class="pf-badge" id="pf-badge">Guest</span>
+    <div class="pf-stats">
+      <div><b id="pf-hours">0</b><span>hours of reading</span></div>
+      <div><b id="pf-chapters">0</b><span>chapters read</span></div>
     </div>
   </div>
 
-  <form id="profile-form">
-    <div class="setting-row profile-field">
-      <label for="profile-name">Display name</label>
-      <input type="text" id="profile-name" maxlength="24" placeholder="Guest reader" autocomplete="off">
-    </div>
-    <div class="setting-row profile-field">
-      <label for="profile-bio">About me</label>
-      <textarea id="profile-bio" maxlength="120" rows="3" placeholder="A few words about you"></textarea>
-    </div>
-    <button type="submit" class="page-btn">Save Profile</button>
-  </form>
+  <nav class="pf-tabs" id="pf-tabs" aria-label="Profile sections">
+    <button type="button" class="pf-tab active" data-pf="profile">Profile</button>
+    <button type="button" class="pf-tab" data-pf="settings">Settings</button>
+    <button type="button" class="pf-tab" data-pf="notifications">Notifications</button>
+    <button type="button" class="pf-tab" data-pf="reports">Reports</button>
+    <button type="button" class="pf-tab" data-pf="perks">Perks</button>
+  </nav>
 
-  <p class="note">There is no login yet. Your profile is saved only in this browser.</p>
+  <!-- PROFILE -->
+  <div class="pf-panel" data-pfpanel="profile">
+    <div class="profile-top">
+      <div class="avatar" id="profile-avatar" aria-hidden="true">?</div>
+      <div>
+        <div class="profile-name" id="profile-shown-name">Guest reader</div>
+        <div class="profile-sub" id="pf-email">Not signed in</div>
+        <div class="profile-sub" id="pf-joined"></div>
+      </div>
+    </div>
+
+    <h3 class="pf-heading">Experience</h3>
+    <div class="pf-exp">
+      <div class="pf-exp-row"><span id="pf-level">LV 1</span><span id="pf-xp">0 / 50 XP</span></div>
+      <div class="pf-bar"><div id="pf-bar-fill"></div></div>
+    </div>
+
+    <h3 class="pf-heading">About me</h3>
+    <p class="pf-text" id="pf-bio">Nothing here yet. Add a few words in Settings.</p>
+
+    <h3 class="pf-heading">Continue reading</h3>
+    <div id="pf-continue" class="pf-box"></div>
+
+    <h3 class="pf-heading">My library</h3>
+    <div class="pf-box"><span id="profile-library-count">0 titles in your library</span> <a href="library.html" class="pf-link">Open</a></div>
+
+    <h3 class="pf-heading">Badges</h3>
+    <div class="pf-badges" id="pf-badges"></div>
+
+    <h3 class="pf-heading">My reviews</h3>
+    <div class="pf-box pf-empty">
+      <p><b>No reviews yet.</b></p>
+      <p>Reviews will open when you can sign in.</p>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="pf-panel" data-pfpanel="settings" hidden>
+    <h3 class="pf-heading">Account</h3>
+    <div class="pf-box">
+      <button type="button" class="pf-google" id="pf-google" disabled>
+        <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.5l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.1.8-4.6l-7.9-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.3 0 11.8-2.1 15.7-5.7l-7.6-5.9c-2.1 1.4-4.8 2.3-8.1 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.2C6.5 42.6 14.6 48 24 48z"/></svg>
+        <span>Continue with Google</span>
+      </button>
+      <div class="pf-or"><span>or use your email</span></div>
+      <label class="pf-label" for="pf-signin-email">Email</label>
+      <input type="email" id="pf-signin-email" class="pf-input" placeholder="you@example.com" autocomplete="email" disabled>
+      <button type="button" class="page-btn" id="pf-signin-btn" disabled>Continue with email</button>
+      <p class="note">Sign in is coming in the next step. For now your profile is saved only in this browser.</p>
+    </div>
+
+    <h3 class="pf-heading">Username</h3>
+    <form id="profile-form" class="pf-box">
+      <label class="pf-label" for="profile-name">Display name</label>
+      <input type="text" id="profile-name" class="pf-input" maxlength="24" placeholder="Guest reader" autocomplete="off">
+      <label class="pf-label" for="profile-bio">About me</label>
+      <textarea id="profile-bio" class="pf-input" maxlength="120" rows="3" placeholder="A few words about you"></textarea>
+      <button type="submit" class="page-btn">Save</button>
+    </form>
+
+    <h3 class="pf-heading">Site settings</h3>
+    <div class="setting-row">
+      <label for="theme-select">Theme</label>
+      <select id="theme-select">
+        <option value="grey">Grey (default)</option>
+        <option value="dark">Dark</option>
+        <option value="light">Light</option>
+        <option value="system">Follow my device</option>
+      </select>
+    </div>
+    <div class="setting-row">
+      <label for="reader-type">Reader type</label>
+      <select id="reader-type">
+        <option value="infinite">Infinite scrolling</option>
+        <option value="single">Single page</option>
+      </select>
+    </div>
+    <div class="setting-row">
+      <label for="reader-width">Reader width</label>
+      <select id="reader-width">
+        <option value="full">Full width</option>
+        <option value="medium">Medium</option>
+      </select>
+    </div>
+    <div class="setting-row">
+      <label for="remember-chapter">Remember where I stopped reading</label>
+      <input type="checkbox" id="remember-chapter" checked>
+    </div>
+    <div class="setting-row">
+      <span>Library</span>
+      <button class="page-btn" id="clear-library">Clear Library</button>
+    </div>
+  </div>
+
+  <!-- NOTIFICATIONS -->
+  <div class="pf-panel" data-pfpanel="notifications" hidden>
+    <div id="notification-list"></div>
+    <div id="notification-empty" class="empty-state" hidden>
+      <p><b>No new notifications.</b></p>
+      <p>You are all caught up.</p>
+    </div>
+    <button type="button" class="page-btn" id="clear-notifications">Clear All</button>
+  </div>
+
+  <!-- REPORTS -->
+  <div class="pf-panel" data-pfpanel="reports" hidden>
+    <div id="pf-report-list"></div>
+    <div id="pf-report-empty" class="empty-state" hidden>
+      <p><b>No reports yet.</b></p>
+      <p>Reports you send from a series or a chapter show up here.</p>
+    </div>
+    <p class="note">Reports are saved only in this browser until sign in is ready.</p>
+  </div>
+
+  <!-- PERKS -->
+  <div class="pf-panel" data-pfpanel="perks" hidden>
+    <h3 class="pf-heading">Your level</h3>
+    <div class="pf-box"><b id="pf-perk-level">Level 1</b> <span id="pf-perk-next"></span></div>
+
+    <h3 class="pf-heading">How to level up</h3>
+    <ul class="pf-list">
+      <li><b>+10 XP</b> for every chapter you finish</li>
+      <li><b>+1 XP</b> for every minute you read</li>
+      <li>More ways (reviews, uploads) will come later</li>
+    </ul>
+    <p class="note">Each level needs more XP than the last: level 2 needs 50 XP, level 3 needs 200 XP, level 4 needs 450 XP.</p>
+
+    <h3 class="pf-heading">Purchases</h3>
+    <div class="pf-box pf-empty">
+      <p><b>Nothing to buy yet.</b></p>
+      <p>If perks are added in the future, your purchases will show here.</p>
+    </div>
+  </div>
+
 </section>
 </main>
 
@@ -70,9 +198,9 @@
     <a href="privacy.html">Privacy Policy</a>
 </footer>
 
-<script src="titles.js?v=20261204q"></script>
-<script src="supabase.js?v=20261204q"></script>
-<script src="boot.js?v=20261204q"></script>
+<script src="titles.js?v=20261204r"></script>
+<script src="supabase.js?v=20261204r"></script>
+<script src="boot.js?v=20261204r"></script>
 
 </body>
 </html>

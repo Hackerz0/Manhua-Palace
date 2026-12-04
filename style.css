@@ -2292,3 +2292,217 @@ a.rp-tile{
   font-size:13px;
   opacity:0.75;
 }
+
+/* ---------- Profile page: banner, sliding tabs, panels ---------- */
+.pf-banner{
+  position:relative;
+  min-height:150px;
+  display:flex;
+  align-items:flex-end;
+  padding:14px;
+  border-radius:12px;
+  color:#FFFFFF;
+  background:linear-gradient(135deg,#1e3a8a,#6d28d9 55%,#be185d);
+  overflow:hidden;
+}
+.pf-badge{
+  position:absolute;
+  top:12px;
+  left:12px;
+  padding:3px 10px;
+  font-size:13px;
+  font-weight:700;
+  background-color:rgba(0,0,0,0.45);
+  border-radius:8px;
+}
+.pf-stats{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px 22px;
+}
+.pf-stats div{
+  display:flex;
+  align-items:baseline;
+  gap:6px;
+}
+.pf-stats b{
+  font-size:30px;
+  line-height:1;
+}
+.pf-stats span{
+  font-size:14px;
+  opacity:0.9;
+}
+.pf-tabs{
+  display:flex;
+  gap:4px;
+  margin:10px 0;
+  overflow-x:auto;
+  scroll-snap-type:x proximity;
+  scrollbar-width:none;
+  border-bottom:1px solid gray;
+}
+.pf-tabs::-webkit-scrollbar{
+  display:none;
+}
+.pf-tab{
+  flex:0 0 auto;
+  padding:10px 14px;
+  font-size:16px;
+  font-weight:600;
+  font-family:inherit;
+  color:inherit;
+  background:none;
+  border:0;
+  border-bottom:3px solid transparent;
+  opacity:0.7;
+  cursor:pointer;
+  scroll-snap-align:center;
+}
+.pf-tab.active{
+  opacity:1;
+  border-bottom-color:currentColor;
+}
+.pf-panel[hidden]{
+  display:none;
+}
+.pf-heading{
+  margin:18px 0 8px;
+  padding-left:10px;
+  font-size:18px;
+  border-left:3px solid currentColor;
+}
+.pf-box{
+  margin:0 0 8px;
+  padding:12px;
+  border:1px solid gray;
+  border-radius:10px;
+}
+.pf-box p{
+  margin:4px 0;
+}
+.pf-empty{
+  text-align:center;
+}
+.pf-text{
+  margin:0 0 8px;
+  overflow-wrap:anywhere;
+}
+.pf-link{
+  margin-left:6px;
+  font-weight:700;
+  text-decoration:underline;
+  color:inherit;
+}
+.pf-exp{
+  padding:10px 12px;
+  border:1px solid gray;
+  border-radius:10px;
+}
+.pf-exp-row{
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:8px;
+  font-size:13px;
+  font-weight:700;
+}
+.pf-bar{
+  height:8px;
+  background-color:rgba(128,128,128,0.35);
+  border-radius:999px;
+  overflow:hidden;
+}
+#pf-bar-fill{
+  width:0;
+  height:100%;
+  background:linear-gradient(90deg,#3b82f6,#8b5cf6);
+  border-radius:999px;
+}
+.pf-badges{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+}
+.pf-chip{
+  padding:6px 12px;
+  font-size:13px;
+  border:1px dashed gray;
+  border-radius:999px;
+  opacity:0.55;
+}
+.pf-chip.on{
+  opacity:1;
+  border-style:solid;
+  font-weight:700;
+}
+.pf-label{
+  display:block;
+  margin:10px 0 4px;
+  font-weight:600;
+}
+.pf-input{
+  display:block;
+  width:100%;
+  box-sizing:border-box;
+  margin-bottom:8px;
+  padding:10px;
+  font-size:16px;
+  font-family:inherit;
+  border:1px solid gray;
+  border-radius:8px;
+}
+.pf-google{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  width:100%;
+  padding:11px;
+  font-size:16px;
+  font-weight:600;
+  font-family:inherit;
+  color:#202124;
+  background-color:#FFFFFF;
+  border:1px solid #BBBBBB;
+  border-radius:8px;
+  cursor:pointer;
+}
+.pf-google:disabled{
+  opacity:0.6;
+  cursor:default;
+}
+.pf-or{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:12px 0 4px;
+  font-size:13px;
+  opacity:0.75;
+}
+.pf-or::before,
+.pf-or::after{
+  content:"";
+  flex:1;
+  height:1px;
+  background-color:gray;
+}
+.pf-list{
+  margin:0 0 8px;
+  padding-left:22px;
+  line-height:1.7;
+}
+:is([data-theme="dark"],[data-theme="light"]) .pf-tabs,
+:is([data-theme="dark"],[data-theme="light"]) .pf-box,
+:is([data-theme="dark"],[data-theme="light"]) .pf-exp,
+:is([data-theme="dark"],[data-theme="light"]) .pf-chip,
+:is([data-theme="dark"],[data-theme="light"]) .pf-input{
+  border-color:var(--line);
+}
+:is([data-theme="dark"],[data-theme="light"]) .pf-box,
+:is([data-theme="dark"],[data-theme="light"]) .pf-exp{
+  background-color:var(--panel);
+}
+:is([data-theme="dark"],[data-theme="light"]) .pf-input{
+  background-color:var(--field);
+  color:var(--text);
+}

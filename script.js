@@ -31,7 +31,7 @@ const SIDEBAR_ICON = function (paths) {
 };
 const SIDEBAR_LINKS = [
     { label: "Home", href: "index.html", icon: SIDEBAR_ICON('<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>') },
-    { label: "News", href: "notifications.html", icon: SIDEBAR_ICON('<path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 01-3.4 0"/>') },
+    { label: "News", href: "profile.html#notifications", icon: SIDEBAR_ICON('<path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 01-3.4 0"/>') },
     { label: "Library", href: "library.html", icon: SIDEBAR_ICON('<path d="M5 3h14v18l-7-4-7 4z"/>') },
     { label: "Finder", href: "filter.html?focus=search", icon: SIDEBAR_ICON('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>') },
     { label: "FAQ", href: "faq.html", icon: SIDEBAR_ICON('<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 115 0c0 1.5-2.5 2-2.5 3.5"/><path d="M12 17h.01"/>') }
@@ -1006,7 +1006,7 @@ if (notificationButton) {
     }
 
     const seeAll = document.createElement("a");
-    seeAll.href = "notifications.html";
+    seeAll.href = "profile.html#notifications";
     seeAll.className = "popup-link popup-all";
     seeAll.textContent = "See all notifications";
     notificationPopup.appendChild(seeAll);
@@ -1032,7 +1032,7 @@ if (profileButton) {
     popupName.textContent = getProfile().name || "Guest reader";
     profilePopup.appendChild(popupName);
 
-    [["profile.html", ICON_PROFILE, "Profile"], ["settings.html", ICON_SETTINGS, "Settings"]].forEach(function (item) {
+    [["profile.html", ICON_PROFILE, "Profile"], ["profile.html#settings", ICON_SETTINGS, "Settings"]].forEach(function (item) {
         const link = document.createElement("a");
         link.href = item[0];
         link.className = "popup-link";
@@ -1043,6 +1043,53 @@ if (profileButton) {
         profilePopup.appendChild(link);
     });
     makePopup(profileButton, profilePopup);
+}
+
+
+/* ---------- Reading stats and levels ---------- */
+function getStats() {
+    const saved = loadData("mp_stats", {});
+    return {
+        seconds: Number(saved.seconds) > 0 ? Number(saved.seconds) : 0,
+        read: Array.isArray(saved.read) ? saved.read : []
+    };
+}
+function levelInfo(xp) {
+    const level = 1 + Math.floor(Math.sqrt(xp / 50));
+    const start = 50 * (level - 1) * (level - 1);
+    const next = 50 * level * level;
+    return { level: level, start: start, next: next, xp: xp };
+}
+function currentXp(stats) {
+    return stats.read.length * 10 + Math.floor(stats.seconds / 60);
+}
+
+/* Count reading time and finished chapters (reader page only) */
+if (document.getElementById("reader-bar") && typeof ACTIVE_TITLE !== "undefined" && ACTIVE_TITLE && ACTIVE_CHAPTER) {
+    setInterval(function () {
+        if (document.visibilityState !== "visible") { return; }
+        const stats = getStats();
+        stats.seconds += 10;
+        saveData("mp_stats", stats);
+    }, 10000);
+
+    function markRead(key) {
+        const stats = getStats();
+        if (stats.read.indexOf(key) === -1) {
+            stats.read.push(key);
+            saveData("mp_stats", stats);
+        }
+    }
+    const endBox = document.querySelector(".reader-end");
+    if (endBox && "IntersectionObserver" in window) {
+        new IntersectionObserver(function (entries) {
+            if (entries[0].isIntersecting) {
+                const label = document.querySelector(".chapter-nav span");
+                const number = label ? label.textContent.replace(/\D/g, "") : ACTIVE_CHAPTER.number;
+                markRead(ACTIVE_TITLE.id + "-ch" + number);
+            }
+        }).observe(endBox);
+    }
 }
 
 /* ---------- Profile page ---------- */
@@ -1071,9 +1118,109 @@ if (profileForm) {
 
     profileForm.addEventListener("submit", function (event) {
         event.preventDefault();
-        saveData("mp_profile", { name: nameInput.value.trim(), bio: bioInput.value.trim() });
-        showToast("Profile saved.");
+        const old = loadData("mp_profile", {});
+        saveData("mp_profile", { name: nameInput.value.trim(), bio: bioInput.value.trim(), joined: old.joined || new Date().toISOString() });
+        showToast("Saved.");
+        showProfile();
+        fillBio();
     });
+
+    /* First visit: remember the day the profile started */
+    const stored = loadData("mp_profile", {});
+    if (!stored.joined) {
+        stored.joined = new Date().toISOString();
+        saveData("mp_profile", stored);
+    }
+    document.getElementById("pf-joined").textContent = "Joined " + new Date(stored.joined).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+
+    function fillBio() {
+        const bio = bioInput.value.trim();
+        document.getElementById("pf-bio").textContent = bio || "Nothing here yet. Add a few words in Settings.";
+    }
+    fillBio();
+
+    /* Stats, level and badges */
+    const stats = getStats();
+    const xp = currentXp(stats);
+    const info = levelInfo(xp);
+    const hours = stats.seconds / 3600;
+    document.getElementById("pf-hours").textContent = hours < 10 ? hours.toFixed(1) : String(Math.round(hours));
+    document.getElementById("pf-chapters").textContent = String(stats.read.length);
+    document.getElementById("pf-level").textContent = "LV " + info.level;
+    document.getElementById("pf-xp").textContent = xp + " / " + info.next + " XP";
+    document.getElementById("pf-bar-fill").style.width = Math.min(100, Math.round((xp - info.start) / (info.next - info.start) * 100)) + "%";
+    document.getElementById("pf-perk-level").textContent = "Level " + info.level;
+    document.getElementById("pf-perk-next").textContent = "(" + (info.next - xp) + " XP to level " + (info.level + 1) + ")";
+
+    const badgeBox = document.getElementById("pf-badges");
+    [["First chapter", stats.read.length >= 1], ["10 chapters", stats.read.length >= 10], ["1 hour reader", stats.seconds >= 3600], ["Collector", getLibrary().length >= 3]].forEach(function (b) {
+        const chip = document.createElement("span");
+        chip.className = "pf-chip" + (b[1] ? " on" : "");
+        chip.textContent = b[0];
+        badgeBox.appendChild(chip);
+    });
+
+    /* Continue reading: the last chapter with saved progress */
+    const contBox = document.getElementById("pf-continue");
+    const progress = loadData("mp_progress", {});
+    const keys = Object.keys(progress);
+    let shown = false;
+    keys.forEach(function (key) {
+        const match = /^(.*)-ch(\d+)$/.exec(key);
+        const item = match && (window.TITLES || []).find(function (t) { return t.id === match[1]; });
+        if (item && !shown) {
+            shown = true;
+            const link = document.createElement("a");
+            link.className = "pf-link";
+            link.href = chapterHref(item.id, match[2]);
+            link.textContent = item.name + ", chapter " + match[2];
+            contBox.appendChild(link);
+        }
+    });
+    if (!shown) { contBox.textContent = "Nothing yet. Open a chapter and it shows here."; }
+
+    /* Reports saved on this device */
+    const reportList = document.getElementById("pf-report-list");
+    const reportEmpty = document.getElementById("pf-report-empty");
+    const mine = loadData("mp_reports", []);
+    const reports = Array.isArray(mine) ? mine.slice().reverse() : [];
+    reports.forEach(function (r) {
+        const row = document.createElement("div");
+        row.className = "setting-row notification-item";
+        const what = r.title ? "Series: " + r.title : "Chapter: " + (r.chapter || "");
+        const text = document.createElement("span");
+        text.textContent = r.reason + " (" + what + ")" + (r.note ? " - " + r.note : "");
+        row.appendChild(text);
+        if (r.time) {
+            const time = document.createElement("small");
+            time.textContent = new Date(r.time).toLocaleDateString();
+            row.appendChild(time);
+        }
+        reportList.appendChild(row);
+    });
+    reportEmpty.hidden = reports.length > 0;
+
+    /* Sliding tabs, and the address (#settings) opens a tab directly */
+    const tabButtons = Array.from(document.querySelectorAll(".pf-tab"));
+    const tabPanels = Array.from(document.querySelectorAll(".pf-panel"));
+    function openTab(name, scrollTab) {
+        const exists = tabButtons.some(function (b) { return b.dataset.pf === name; });
+        if (!exists) { name = "profile"; }
+        tabButtons.forEach(function (b) {
+            const on = b.dataset.pf === name;
+            b.classList.toggle("active", on);
+            if (on && scrollTab) { b.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); }
+        });
+        tabPanels.forEach(function (p) { p.hidden = p.dataset.pfpanel !== name; });
+    }
+    tabButtons.forEach(function (b) {
+        b.addEventListener("click", function () {
+            history.replaceState(null, "", "#" + b.dataset.pf);
+            openTab(b.dataset.pf, true);
+        });
+    });
+    window.addEventListener("hashchange", function () { openTab(window.location.hash.slice(1), true); });
+    openTab(window.location.hash.slice(1), true);
 }
 
 /* ---------- Notifications page ---------- */
