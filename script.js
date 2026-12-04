@@ -1072,21 +1072,34 @@ function readingXp(stats) {
     });
     return xp;
 }
-/* XP from uploads: 1 XP for every 100 views on your own uploads (no uploads yet) */
-function uploadXp() {
-    return 0;
+/* Author XP is a separate track. It opens when you upload your first series:
+   1 XP for every 100 views on your own works, with no limit.
+   Later this comes from the server; for now there are no uploads. */
+function authorData() {
+    return loadData("mp_author", null);
+}
+function isAuthor() {
+    const data = authorData();
+    return isSignedIn() && !!data && Number(data.titles) > 0;
+}
+function authorXp() {
+    const data = authorData();
+    return isAuthor() ? Math.floor((Number(data.views) || 0) / 100) : 0;
 }
 function currentXp(stats) {
-    return readingXp(stats) + uploadXp();
+    return readingXp(stats);
 }
-function levelNow(xp) {
-    if (!isSignedIn()) { return 0; }
+function levelFor(xp) {
     const floors = levelFloors();
     let level = 1;
     for (let n = 2; n <= 5; n += 1) {
         if (xp >= floors[n]) { level = n; }
     }
     return level;
+}
+function levelNow(xp) {
+    if (!isSignedIn()) { return 0; }
+    return levelFor(xp);
 }
 function levelColour(level) {
     return ["#8a8a8a", "#3b82f6", "#22c55e", "#a855f7", "#f97316", "#eab308"][level] || "#8a8a8a";
@@ -1217,6 +1230,16 @@ if (profileForm) {
         fill.style.width = Math.min(100, Math.round((xp - floors[level]) / (floors[level + 1] - floors[level]) * 100)) + "%";
         document.getElementById("pf-perk-level").textContent = "Level " + level;
         document.getElementById("pf-perk-next").textContent = "(" + (floors[level + 1] - xp) + " XP to level " + (level + 1) + ")";
+    }
+
+    const authorBox = document.getElementById("pf-author-box");
+    if (isAuthor()) {
+        const axp = authorXp();
+        const alevel = levelFor(axp);
+        authorBox.hidden = false;
+        document.getElementById("pf-author-level").textContent = "AUTHOR LV " + alevel;
+        document.getElementById("pf-author-xp").textContent = alevel === 5 ? axp + " XP (max level)" : axp + " / " + floors[alevel + 1] + " XP";
+        document.getElementById("pf-author-fill").style.width = alevel === 5 ? "100%" : Math.min(100, Math.round((axp - floors[alevel]) / (floors[alevel + 1] - floors[alevel]) * 100)) + "%";
     }
 
     const badgeBox = document.getElementById("pf-badges");
