@@ -2250,3 +2250,25 @@ a.rp-tile{
   color:var(--text);
   background-color:var(--btn);
 }
+
+/* ---------- Home sections follow the theme ---------- */
+:is([data-theme="dark"],[data-theme="light"]) .new-releases h2,
+:is([data-theme="dark"],[data-theme="light"]) .popular h2,
+:is([data-theme="dark"],[data-theme="light"]) .recently-updated h2,
+:is([data-theme="dark"],[data-theme="light"]) .completed h2,
+:is([data-theme="dark"],[data-theme="light"]) .genres h2,
+:is([data-theme="dark"],[data-theme="light"]) .home-genres h2,
+:is([data-theme="dark"],[data-theme="light"]) .chapter-list h2,
+:is([data-theme="dark"],[data-theme="light"]) .related-manhua h2{
+  background-color:var(--title);
+  color:var(--text);
+}
+:is([data-theme="dark"],[data-theme="light"]) .home-img{
+  border-color:var(--line);
+}
+:is([data-theme="dark"],[data-theme="light"]) .home-card,
+:is([data-theme="dark"],[data-theme="light"]) .home-card a,
+:is([data-theme="dark"],[data-theme="light"]) .detail-btn,
+:is([data-theme="dark"],[data-theme="light"]) .reader-btn{
+  color:var(--text);
+}
