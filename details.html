@@ -4,18 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Details - Panel Atlas</title>
-  <link rel="icon" href="favicon.svg?v=20261204a" type="image/svg+xml">
-  <link rel="icon" href="favicon-32.png?v=20261204a" sizes="32x32" type="image/png">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261204a">
-  <link rel="stylesheet" href="style.css?v=20261204a">
-  <script src="theme.js?v=20261204a"></script>
+  <link rel="icon" href="favicon.svg?v=20261204b" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png?v=20261204b" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261204b">
+  <link rel="stylesheet" href="style.css?v=20261204b">
+  <script src="theme.js?v=20261204b"></script>
 </head>
 
 <body>
 
 <header>
     <button id="header_btn" aria-label="Open menu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-    <a href="index.html" class="brand"><img src="favicon.svg?v=20261204a" alt="" class="brand-logo" width="26" height="26"><h1>Panel Atlas</h1></a>
+    <a href="index.html" class="brand"><img src="favicon.svg?v=20261204b" alt="" class="brand-logo" width="26" height="26"><h1>Panel Atlas</h1></a>
 <div class="right-buttons">
   <button id="search-btn" aria-label="Search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
   <button id="notification-btn" aria-label="Notifications"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0112 0c0 6 2 7 2 7H4s2-1 2-7z"/><path d="M10 20a2 2 0 004 0"/></svg></button>
@@ -29,7 +29,26 @@
 <br>
   <div class="manhua-details">
 
-    <h1 class="details-title">Blue Will: The Endless Path (Dummy)</h1>
+    <div class="details-head">
+      <button type="button" class="details-report-btn" id="details-report-btn" aria-label="Report this manhua"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22V4M4 4h13l-2 4 2 4H4"/></svg><span>Report</span></button>
+      <h1 class="details-title">Blue Will: The Endless Path (Dummy)</h1>
+    </div>
+    <form class="d-report" id="d-report" hidden>
+      <div class="d-report-title">Report this manhua</div>
+      <div class="rep-reasons" role="group" aria-label="Reason">
+        <button type="button" class="rep-reason" aria-pressed="false">Wrong title or info</button>
+        <button type="button" class="rep-reason" aria-pressed="false">Wrong cover</button>
+        <button type="button" class="rep-reason" aria-pressed="false">Copyright problem</button>
+        <button type="button" class="rep-reason" aria-pressed="false">Bad or unsafe content</button>
+        <button type="button" class="rep-reason" aria-pressed="false">Something else</button>
+      </div>
+      <textarea id="d-report-note" rows="2" maxlength="300" placeholder="Add details (optional)"></textarea>
+      <div class="d-report-actions">
+        <button type="button" id="d-report-cancel">Cancel</button>
+        <button type="submit" id="d-report-send" disabled>Send report</button>
+      </div>
+      <p class="d-report-note">Saved on this device only. It is not sent anywhere yet, because the site has no server.</p>
+    </form>
 <div class="manhua-details-flex">
     <img class="cover-image" src="BlueWill.png" alt="Cover Image">
 
@@ -46,45 +65,58 @@
     </button>
     </div>
 </div>
-    <div class="genres details-genres">
-      Genres : Action, Fantasy
+    <div class="d-tabs" role="tablist">
+      <button type="button" class="d-tab active" data-dtab="about" role="tab">About</button>
+      <button type="button" class="d-tab" data-dtab="chapters" role="tab">Table of Contents</button>
+      <button type="button" class="d-tab" data-dtab="reviews" role="tab">Reviews</button>
+      <button type="button" class="d-tab" data-dtab="community" role="tab">Community</button>
     </div>
 
-    <div class="description">
-     <b> Description:</b> Transported from Blue Star, Alex awakens the power of Blue Will, allowing him to claim the power of every foe he defeats. Follow his journey through a mystery filled world of danger, secrets, and endless growth
-    </div>
+    <section class="d-panel" data-dpanel="about">
+      <h2 class="d-heading">Summary</h2>
+      <p class="d-text">Transported from Blue Star, Alex awakens the power of Blue Will, allowing him to claim the power of every foe he defeats. Follow his journey through a mystery filled world of danger, secrets, and endless growth.</p>
+      <h2 class="d-heading">Genres</h2>
+      <div class="d-chips"><span>Action</span><span>Fantasy</span></div>
+      <h2 class="d-heading">Information</h2>
+      <dl class="d-info">
+        <div><dt>Type</dt><dd>Manhua</dd></div>
+        <div><dt>Status</dt><dd>Ongoing</dd></div>
+        <div><dt>Author</dt><dd>Unknown</dd></div>
+        <div><dt>Artist</dt><dd>Unknown</dd></div>
+        <div><dt>Released</dt><dd>2026</dd></div>
+        <div><dt>Language</dt><dd>English</dd></div>
+        <div><dt>Chapters</dt><dd>1</dd></div>
+      </dl>
+      <h2 class="d-heading">Related Manhua</h2>
+      <div class="home-container">
+        <div class="home-card">
+          <div class="cover-placeholder">No Cover</div>
+          <h3>Manhua 3</h3>
+          <p><b>Ch-0</b></p>
+        </div>
+        <div class="home-card">
+          <div class="cover-placeholder">No Cover</div>
+          <h3>Manhua 4</h3>
+          <p><b>Ch-0</b></p>
+        </div>
+      </div>
+    </section>
 
-
-
-    <a href="filter.html" class="back-btn">Back</a>
-
-    <div class="chapter-list">
-
-      <h2>Chapters</h2>
-
+    <section class="d-panel chapter-list" data-dpanel="chapters" hidden>
       <a href="reader.html">Chapter 1</a>
       <p class="coming-soon">More chapters coming soon.</p>
+    </section>
 
-    </div>
+    <section class="d-panel" data-dpanel="reviews" hidden>
+      <p class="d-empty">No reviews yet.</p>
+      <p class="d-empty-sub">Reviews will open when the site has accounts.</p>
+    </section>
 
-    <div class="related-manhua">
+    <section class="d-panel" data-dpanel="community" hidden>
+      <p class="d-empty">Community is coming soon.</p>
+    </section>
 
-      <h2>Related Manhua</h2>
-
-      <div class="home-container">
-      <div class="home-card">
-        <div class="cover-placeholder">No Cover</div>
-        <h3>Manhua 3</h3>
-        <p><b>Ch-0</b></p>
-      </div>
-      <div class="home-card">
-        <div class="cover-placeholder">No Cover</div>
-        <h3>Manhua 4</h3>
-        <p><b>Ch-0</b></p>
-      </div>
-      </div>
-
-    </div>
+    <a href="filter.html" class="back-btn">Back</a>
 
   </div>
 
@@ -97,7 +129,7 @@
     <a href="privacy.html">Privacy Policy</a>
 </footer>
 
-<script src="script.js?v=20261204a"></script>
+<script src="script.js?v=20261204b"></script>
 
 </body>
 </html>

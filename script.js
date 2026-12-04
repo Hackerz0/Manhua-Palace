@@ -1365,3 +1365,54 @@ if (document.getElementById("reader-bar")) {
         }
     });
 }
+
+/* ---------- Details page: tabs and Report ---------- */
+if (document.getElementById("details-report-btn")) {
+    const dTabs = Array.from(document.querySelectorAll(".d-tab"));
+    const dPanels = Array.from(document.querySelectorAll(".d-panel"));
+    dTabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+            dTabs.forEach(function (other) { other.classList.toggle("active", other === tab); });
+            dPanels.forEach(function (panel) { panel.hidden = panel.dataset.dpanel !== tab.dataset.dtab; });
+        });
+    });
+
+    const dForm = document.getElementById("d-report");
+    const dNote = document.getElementById("d-report-note");
+    const dSend = document.getElementById("d-report-send");
+    const dReasons = Array.from(dForm.querySelectorAll(".rep-reason"));
+    let dChosen = "";
+
+    function closeDetailsReport() {
+        dChosen = "";
+        dReasons.forEach(function (b) { b.classList.remove("active"); b.setAttribute("aria-pressed", "false"); });
+        dNote.value = "";
+        dSend.disabled = true;
+        dForm.hidden = true;
+    }
+    document.getElementById("details-report-btn").addEventListener("click", function () {
+        dForm.hidden = !dForm.hidden;
+    });
+    document.getElementById("d-report-cancel").addEventListener("click", closeDetailsReport);
+    dReasons.forEach(function (button) {
+        button.addEventListener("click", function () {
+            dChosen = button.textContent;
+            dReasons.forEach(function (other) {
+                const on = other === button;
+                other.classList.toggle("active", on);
+                other.setAttribute("aria-pressed", on ? "true" : "false");
+            });
+            dSend.disabled = false;
+        });
+    });
+    dForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        if (!dChosen) { return; }
+        const saved = loadData("mp_reports", []);
+        const list = Array.isArray(saved) ? saved : [];
+        list.push({ title: "blue-will", reason: dChosen, note: dNote.value.trim().slice(0, 300), time: new Date().toISOString() });
+        saveData("mp_reports", list.slice(-50));
+        closeDetailsReport();
+        showToast("Report saved on this device.");
+    });
+}
