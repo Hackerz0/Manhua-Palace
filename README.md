@@ -56,7 +56,9 @@ Your library, settings and reading position are saved in your own browser (`loca
 - `style.css`: all the styles for every page.
 - `theme.js`: applies the saved theme before the page is drawn.
 - `script.js`: the sidebar, search and filters, library, settings, reader memory and header buttons.
-- `BlueWill.png`, `Dark.jpg`, `page_01.png`: sample images used while the site is being built.
+- `titles.js`: one data file with every title and its chapters.
+- `titles/<id>/`: cover and chapter page images (WebP) for each title.
+- `Dark.jpg`: sample image used while the site is being built.
 - `screenshots/`: the preview image above.
 
 ## Not finished yet

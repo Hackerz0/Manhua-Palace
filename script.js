@@ -467,14 +467,27 @@ if (novelList) {
 
 
 /* ---------- Saved data (stored in the visitor's own browser) ---------- */
-const CATALOG = {
-    "blue-will": {
-        title: "Blue Will: The Endless Path",
-        cover: "BlueWill.png",
-        link: "details.html",
-        chapter: "Chapter 1"
-    }
-};
+const CATALOG = {};
+(window.TITLES || []).forEach(function (item) {
+    const last = item.chapters[item.chapters.length - 1];
+    CATALOG[item.id] = {
+        title: item.name,
+        cover: item.cover,
+        link: "details.html?title=" + item.id,
+        chapter: last ? last.title : ""
+    };
+});
+
+/* Which title and chapter this page is about (from the address, e.g. ?title=blue-will&ch=2) */
+const PAGE_PARAMS = new URLSearchParams(window.location.search);
+const ACTIVE_TITLE = (window.TITLES || []).find(function (item) { return item.id === PAGE_PARAMS.get("title"); }) || (window.TITLES || [])[0];
+const ACTIVE_CHAPTER = ACTIVE_TITLE
+    ? (ACTIVE_TITLE.chapters.find(function (c) { return String(c.number) === PAGE_PARAMS.get("ch"); }) || ACTIVE_TITLE.chapters[0])
+    : null;
+function chapterHref(titleId, number) {
+    return "reader.html?title=" + titleId + "&ch=" + number;
+}
+
 
 function loadData(key, fallback) {
     try {
@@ -648,10 +661,51 @@ if (clearButton) {
     });
 }
 
+/* ---------- Reader page: fill the page from titles.js ---------- */
+if (document.querySelector(".reader-content") && ACTIVE_TITLE && ACTIVE_CHAPTER) {
+    const list = ACTIVE_TITLE.chapters;
+    const at = list.indexOf(ACTIVE_CHAPTER);
+    document.title = ACTIVE_CHAPTER.title + " - " + ACTIVE_TITLE.name + " - Panel Atlas";
+    const titleLink = document.getElementById("reader-title-link");
+    titleLink.textContent = ACTIVE_TITLE.name;
+    titleLink.href = "details.html?title=" + ACTIVE_TITLE.id;
+    const content = document.querySelector(".reader-content");
+    ACTIVE_CHAPTER.pages.forEach(function (src, index) {
+        const image = document.createElement("img");
+        image.className = "reader-img";
+        image.src = src;
+        image.alt = ACTIVE_CHAPTER.title + " page " + (index + 1);
+        content.appendChild(image);
+    });
+    document.querySelectorAll(".chapter-nav").forEach(function (bar) {
+        const links = bar.querySelectorAll("a");
+        const steps = [list[at - 1], list[at + 1]];
+        [0, 1].forEach(function (n) {
+            if (steps[n]) {
+                links[n].href = chapterHref(ACTIVE_TITLE.id, steps[n].number);
+                links[n].classList.remove("disabled");
+                links[n].removeAttribute("aria-disabled");
+            }
+        });
+        bar.querySelector("span").textContent = "Chapter " + ACTIVE_CHAPTER.number;
+    });
+    document.querySelector(".reader-end p").textContent = "End of " + ACTIVE_CHAPTER.title;
+    document.querySelector(".reader-end a").href = "details.html?title=" + ACTIVE_TITLE.id;
+    const card = document.querySelector(".rp-card");
+    if (card) {
+        card.href = "details.html?title=" + ACTIVE_TITLE.id;
+        card.querySelector("img").src = ACTIVE_TITLE.cover;
+        card.querySelector("b").textContent = ACTIVE_TITLE.name;
+        card.querySelector("small").textContent = ACTIVE_TITLE.type.toUpperCase();
+    }
+    const libraryBtn = document.getElementById("rp-library");
+    if (libraryBtn) { libraryBtn.dataset.id = ACTIVE_TITLE.id; }
+}
+
 /* ---------- Reader page: width and remembering where you stopped ---------- */
 const readerContent = document.querySelector(".reader-content");
 if (readerContent) {
-    const chapterKey = "blue-will-ch1";
+    const chapterKey = ACTIVE_TITLE.id + "-ch" + ACTIVE_CHAPTER.number;
 
     window.applyReaderWidth = function () {
         const medium = getSettings().width === "medium";
@@ -962,11 +1016,11 @@ if (readerBar) {
     const percentText = document.getElementById("rp-percent");
     let activeTab = null;
 
-    /* The chapters of this title (step 3 will move this into one data file) */
-    const CHAPTERS = [
-        { number: 1, title: "Chapter 1", href: "reader.html" }
-    ];
-    const CURRENT_CHAPTER = 1;
+    /* The chapters of this title come from titles.js */
+    const CHAPTERS = ACTIVE_TITLE.chapters.map(function (chapter) {
+        return { number: chapter.number, title: chapter.title, href: chapterHref(ACTIVE_TITLE.id, chapter.number) };
+    });
+    const CURRENT_CHAPTER = ACTIVE_CHAPTER.number;
     const currentIndex = CHAPTERS.findIndex(function (chapter) { return chapter.number === CURRENT_CHAPTER; });
 
     document.getElementById("rp-chapter").textContent = "Ch. " + CURRENT_CHAPTER + " / " + CHAPTERS.length;
@@ -1336,7 +1390,7 @@ if (document.getElementById("reader-bar")) {
         const saved = loadData("mp_reports", []);
         const list = Array.isArray(saved) ? saved : [];
         list.push({
-            chapter: "blue-will-ch1",
+            chapter: ACTIVE_TITLE.id + "-ch" + ACTIVE_CHAPTER.number,
             reason: chosenReason,
             note: reportNote.value.trim().slice(0, 300),
             time: new Date().toISOString()
@@ -1410,9 +1464,43 @@ if (document.getElementById("details-report-btn")) {
         if (!dChosen) { return; }
         const saved = loadData("mp_reports", []);
         const list = Array.isArray(saved) ? saved : [];
-        list.push({ title: "blue-will", reason: dChosen, note: dNote.value.trim().slice(0, 300), time: new Date().toISOString() });
+        list.push({ title: ACTIVE_TITLE.id, reason: dChosen, note: dNote.value.trim().slice(0, 300), time: new Date().toISOString() });
         saveData("mp_reports", list.slice(-50));
         closeDetailsReport();
         showToast("Report saved on this device.");
+    });
+}
+
+/* ---------- Details page: fill from titles.js ---------- */
+if (document.getElementById("details-report-btn") && ACTIVE_TITLE) {
+    const item = ACTIVE_TITLE;
+    function fill(name, text) {
+        const el = document.querySelector('[data-f="' + name + '"]');
+        if (el) { el.textContent = text; }
+    }
+    document.title = item.name + " - Panel Atlas";
+    fill("name", item.name);
+    fill("status", item.status);
+    fill("count", String(item.chapters.length));
+    fill("summary", item.summary);
+    ["type", "status", "author", "artist", "released", "language"].forEach(function (key) { fill("i-" + key, item[key]); });
+    fill("i-count", String(item.chapters.length));
+    const cover = document.querySelector('[data-f="cover"]');
+    cover.src = item.cover;
+    cover.alt = item.name + " cover";
+    document.querySelector('[data-f="start"]').href = chapterHref(item.id, item.chapters[0].number);
+    document.querySelector(".library-btn").dataset.id = item.id;
+    const chips = document.querySelector('[data-f="genres"]');
+    item.genres.forEach(function (name) {
+        const chip = document.createElement("span");
+        chip.textContent = name;
+        chips.appendChild(chip);
+    });
+    const links = document.getElementById("chapter-links");
+    item.chapters.slice().reverse().forEach(function (chapter) {
+        const link = document.createElement("a");
+        link.href = chapterHref(item.id, chapter.number);
+        link.textContent = chapter.title;
+        links.appendChild(link);
     });
 }
