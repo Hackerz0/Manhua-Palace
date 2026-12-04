@@ -344,7 +344,7 @@ if (novelList) {
             }
         });
 
-        /* Sort every card, then keep the "No manhua found" message last */
+        /* Sort every card, then keep the "No titles found" message last */
         cards
             .map(function (card, index) {
                 return { card: card, index: index, time: Date.parse(card.dataset[state.sort]) || 0 };
@@ -357,7 +357,7 @@ if (novelList) {
                 novelList.insertBefore(item.card, noResults);
             });
 
-        resultCount.textContent = "Showing " + shown + " manhua";
+        resultCount.textContent = "Showing " + shown + " titles";
         noResults.hidden = shown !== 0;
         buildChips(state);
     }
