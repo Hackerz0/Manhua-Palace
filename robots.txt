@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /profile.html
+Disallow: /notifications.html
+Disallow: /settings.html
+Disallow: /library.html
+
+Sitemap: https://hackerz0.github.io/Panel-Atlas/sitemap.xml
