@@ -20,18 +20,53 @@ sidebar.addEventListener("touchend", function(event) {
     }
 });
 
-/* Close button inside the sidebar */
-const closeButton = document.createElement("button");
-closeButton.className = "sidebar-close";
-closeButton.textContent = "✕ Close";
-closeButton.setAttribute("aria-label", "Close menu");
-sidebar.prepend(closeButton);
-
+/* The menu closes when you tap outside it, press Escape or swipe it away */
 function closeSidebar() {
     sidebar.classList.remove("show");
 }
 
-closeButton.addEventListener("click", closeSidebar);
+/* Side menu: site name, a line, then the links (built here so every page shares one list) */
+const SIDEBAR_ICON = function (paths) {
+    return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
+};
+const SIDEBAR_LINKS = [
+    { label: "Home", href: "index.html", icon: SIDEBAR_ICON('<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>') },
+    { label: "News", href: "notifications.html", icon: SIDEBAR_ICON('<path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 01-3.4 0"/>') },
+    { label: "Library", href: "library.html", icon: SIDEBAR_ICON('<path d="M5 3h14v18l-7-4-7 4z"/>') },
+    { label: "Finder", href: "filter.html?focus=search", icon: SIDEBAR_ICON('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>') },
+    { label: "FAQ", href: "faq.html", icon: SIDEBAR_ICON('<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 115 0c0 1.5-2.5 2-2.5 3.5"/><path d="M12 17h.01"/>') }
+];
+
+sidebar.textContent = "";
+
+const sidebarHead = document.createElement("div");
+sidebarHead.className = "sidebar-head";
+sidebarHead.innerHTML = '<img src="favicon.svg" alt="" width="28" height="28"><span>Panel Atlas</span>';
+sidebar.appendChild(sidebarHead);
+
+const thisPage = window.location.pathname.split("/").pop() || "index.html";
+SIDEBAR_LINKS.forEach(function (item) {
+    const link = document.createElement("a");
+    link.className = "sidebar-link";
+    link.href = item.href;
+    link.innerHTML = item.icon + "<span></span>";
+    link.lastChild.textContent = item.label;
+    if (item.href.split("?")[0] === thisPage) {
+        link.classList.add("current");
+        link.setAttribute("aria-current", "page");
+    }
+    if (item.label === "Finder") {
+        /* Finder opens the search bar, the same as the search button in the header */
+        link.addEventListener("click", function (event) {
+            if (document.getElementById("search-input")) {
+                event.preventDefault();
+                closeSidebar();
+                focusSearchBox();
+            }
+        });
+    }
+    sidebar.appendChild(link);
+});
 
 /* Light | Dark choice inside the menu */
 const menuThemeRow = document.createElement("div");
@@ -53,17 +88,77 @@ menuThemeRow.appendChild(menuLightButton);
 menuThemeRow.appendChild(menuDarkButton);
 sidebar.appendChild(menuThemeRow);
 
+/* Colour themes: these appear only while Dark is chosen */
+const MENU_COLOURS = [
+    { value: "", name: "Black", from: "#1E1E1E", to: "#3A3A3A" },
+    { value: "blue", name: "Ocean", from: "#3B82F6", to: "#22D3EE" },
+    { value: "green", name: "Forest", from: "#22C55E", to: "#14B8A6" },
+    { value: "purple", name: "Royal", from: "#8B5CF6", to: "#EC4899" },
+    { value: "red", name: "Crimson", from: "#F43F5E", to: "#F97316" },
+    { value: "orange", name: "Sunset", from: "#FBBF24", to: "#F97316" }
+];
+const menuColourRow = document.createElement("div");
+menuColourRow.className = "sidebar-colours";
+menuColourRow.setAttribute("role", "group");
+menuColourRow.setAttribute("aria-label", "Colour theme");
+menuColourRow.hidden = true;
+
+const menuColourLabel = document.createElement("div");
+menuColourLabel.className = "sidebar-colours-label";
+menuColourLabel.textContent = "Colour";
+menuColourRow.appendChild(menuColourLabel);
+
+const menuSwatches = document.createElement("div");
+menuSwatches.className = "sidebar-swatches";
+MENU_COLOURS.forEach(function (colour) {
+    const swatch = document.createElement("button");
+    swatch.type = "button";
+    swatch.className = "swatch";
+    swatch.dataset.accent = colour.value;
+    swatch.style.setProperty("--sw1", colour.from);
+    swatch.style.setProperty("--sw2", colour.to);
+    swatch.setAttribute("aria-label", colour.name);
+    swatch.title = colour.name;
+    swatch.addEventListener("click", function () {
+        try {
+            const current = JSON.parse(localStorage.getItem("mp_settings") || "{}");
+            current.accent = colour.value;
+            localStorage.setItem("mp_settings", JSON.stringify(current));
+        } catch (error) {}
+        chooseMenuTheme("dark");
+    });
+    menuSwatches.appendChild(swatch);
+});
+menuColourRow.appendChild(menuSwatches);
+sidebar.appendChild(menuColourRow);
+
+function savedMenuAccent() {
+    try {
+        return JSON.parse(localStorage.getItem("mp_settings") || "{}").accent || "";
+    } catch (error) {
+        return "";
+    }
+}
+
 function showThemeSide() {
     const actual = document.documentElement.getAttribute("data-theme");
     menuLightButton.classList.toggle("active", actual === "light");
     menuDarkButton.classList.toggle("active", actual === "dark");
     menuLightButton.setAttribute("aria-pressed", actual === "light" ? "true" : "false");
     menuDarkButton.setAttribute("aria-pressed", actual === "dark" ? "true" : "false");
+
+    menuColourRow.hidden = actual !== "dark";
+    const accent = savedMenuAccent();
+    menuSwatches.querySelectorAll(".swatch").forEach(function (swatch) {
+        const on = swatch.dataset.accent === accent;
+        swatch.classList.toggle("active", on);
+        swatch.setAttribute("aria-pressed", on ? "true" : "false");
+    });
 }
 showThemeSide();
 
 /* Keeps the choice right when the Settings page or the device changes the theme */
-new MutationObserver(showThemeSide).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+new MutationObserver(showThemeSide).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-accent"] });
 
 function chooseMenuTheme(name) {
     try {
@@ -249,7 +344,7 @@ if (novelList) {
             }
         });
 
-        /* Sort every card, then keep the "No manhua found" message last */
+        /* Sort every card, then keep the "No titles found" message last */
         cards
             .map(function (card, index) {
                 return { card: card, index: index, time: Date.parse(card.dataset[state.sort]) || 0 };
@@ -262,7 +357,7 @@ if (novelList) {
                 novelList.insertBefore(item.card, noResults);
             });
 
-        resultCount.textContent = "Showing " + shown + " manhua";
+        resultCount.textContent = "Showing " + shown + " titles";
         noResults.hidden = shown !== 0;
         buildChips(state);
     }
@@ -408,7 +503,9 @@ function getSettings() {
     return {
         remember: saved.remember !== false,
         width: saved.width === "medium" ? "medium" : "full",
-        theme: ["grey", "dark", "light", "system"].includes(saved.theme) ? saved.theme : "grey"
+        theme: ["grey", "dark", "light", "system"].includes(saved.theme) ? saved.theme : "grey",
+        readerType: saved.readerType === "single" ? "single" : "infinite",
+        accent: ["blue", "green", "purple", "red", "orange"].includes(saved.accent) ? saved.accent : ""
     };
 }
 
@@ -517,22 +614,26 @@ if (clearButton) {
     const rememberBox = document.getElementById("remember-chapter");
     const widthSelect = document.getElementById("reader-width");
     const themeSelect = document.getElementById("theme-select");
+    const typeSelect = document.getElementById("reader-type");
     const settings = getSettings();
 
     rememberBox.checked = settings.remember;
     widthSelect.value = settings.width;
     themeSelect.value = settings.theme;
+    typeSelect.value = settings.readerType;
 
     function saveSettings() {
-        saveData("mp_settings", {
-            remember: rememberBox.checked,
-            width: widthSelect.value,
-            theme: themeSelect.value
-        });
+        const current = loadData("mp_settings", {});
+        current.remember = rememberBox.checked;
+        current.width = widthSelect.value;
+        current.theme = themeSelect.value;
+        current.readerType = typeSelect.value;
+        saveData("mp_settings", current);
     }
 
     rememberBox.addEventListener("change", saveSettings);
     widthSelect.addEventListener("change", saveSettings);
+    typeSelect.addEventListener("change", saveSettings);
     themeSelect.addEventListener("change", function () {
         saveSettings();
         if (window.applyTheme) {
@@ -550,37 +651,41 @@ if (clearButton) {
 /* ---------- Reader page: width and remembering where you stopped ---------- */
 const readerContent = document.querySelector(".reader-content");
 if (readerContent) {
-    const readerSettings = getSettings();
     const chapterKey = "blue-will-ch1";
 
-    if (readerSettings.width === "medium") {
+    window.applyReaderWidth = function () {
+        const medium = getSettings().width === "medium";
         readerContent.querySelectorAll(".reader-img").forEach(function (image) {
-            image.style.maxWidth = "600px";
+            image.style.maxWidth = medium ? "600px" : "";
         });
-    }
+    };
+    window.applyReaderWidth();
 
-    if (readerSettings.remember) {
+    if (getSettings().remember) {
         window.addEventListener("load", function () {
             const saved = loadData("mp_progress", {})[chapterKey];
-            if (saved > 0) {
+            if (saved > 0 && getSettings().readerType === "infinite") {
                 window.scrollTo(0, saved);
             }
         });
-
-        let timer = null;
-        window.addEventListener("scroll", function () {
-            clearTimeout(timer);
-            timer = setTimeout(function () {
-                const progress = loadData("mp_progress", {});
-                if (window.scrollY > 50) {
-                    progress[chapterKey] = Math.round(window.scrollY);
-                } else {
-                    delete progress[chapterKey];
-                }
-                saveData("mp_progress", progress);
-            }, 250);
-        });
     }
+
+    let timer = null;
+    window.addEventListener("scroll", function () {
+        if (!getSettings().remember || getSettings().readerType !== "infinite") {
+            return;
+        }
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+            const progress = loadData("mp_progress", {});
+            if (window.scrollY > 50) {
+                progress[chapterKey] = Math.round(window.scrollY);
+            } else {
+                delete progress[chapterKey];
+            }
+            saveData("mp_progress", progress);
+        }, 250);
+    });
 }
 
 
@@ -652,7 +757,7 @@ function makePopup(button, popup) {
         if (wasOpen) {
             return;
         }
-        popup.style.top = (headerBar.getBoundingClientRect().bottom + window.scrollY + 6) + "px";
+        popup.style.top = (headerBar.getBoundingClientRect().bottom + 6) + "px";
         popup.hidden = false;
         button.setAttribute("aria-expanded", "true");
         openPopup = { popup: popup, button: button };
@@ -673,11 +778,49 @@ document.addEventListener("keydown", function (event) {
 const ICON_PROFILE = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>';
 const ICON_SETTINGS = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>';
 
+function getNotifications() {
+    const list = loadData("mp_notifications", []);
+    return Array.isArray(list) ? list.filter(function (item) {
+        return item && typeof item.text === "string" && item.text;
+    }) : [];
+}
+
+function notificationTime(item) {
+    const date = new Date(item.time);
+    return isNaN(date.getTime()) ? "" : date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+}
+
 const notificationButton = document.getElementById("notification-btn");
 if (notificationButton) {
     const notificationPopup = document.createElement("div");
     notificationPopup.id = "notification-popup";
-    notificationPopup.innerHTML = '<div class="popup-title">Notifications</div><p class="popup-empty">No new notifications.</p>';
+
+    const notificationTitle = document.createElement("div");
+    notificationTitle.className = "popup-title";
+    notificationTitle.textContent = "Notifications";
+    notificationPopup.appendChild(notificationTitle);
+
+    const latest = getNotifications().slice(0, 3);
+    if (latest.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "popup-empty";
+        empty.textContent = "No new notifications.";
+        notificationPopup.appendChild(empty);
+    } else {
+        latest.forEach(function (item) {
+            const line = document.createElement("p");
+            line.className = "popup-note";
+            line.textContent = item.text;
+            notificationPopup.appendChild(line);
+        });
+    }
+
+    const seeAll = document.createElement("a");
+    seeAll.href = "notifications.html";
+    seeAll.className = "popup-link popup-all";
+    seeAll.textContent = "See all notifications";
+    notificationPopup.appendChild(seeAll);
+
     makePopup(notificationButton, notificationPopup);
 }
 
@@ -740,5 +883,536 @@ if (profileForm) {
         event.preventDefault();
         saveData("mp_profile", { name: nameInput.value.trim(), bio: bioInput.value.trim() });
         showToast("Profile saved.");
+    });
+}
+
+/* ---------- Notifications page ---------- */
+const notificationList = document.getElementById("notification-list");
+if (notificationList) {
+    const emptyBox = document.getElementById("notification-empty");
+    const clearNotifications = document.getElementById("clear-notifications");
+
+    function renderNotifications() {
+        const items = getNotifications();
+        notificationList.textContent = "";
+        items.forEach(function (item) {
+            const row = document.createElement("div");
+            row.className = "setting-row notification-item";
+            const text = document.createElement("span");
+            text.textContent = item.text;
+            row.appendChild(text);
+            const when = notificationTime(item);
+            if (when) {
+                const time = document.createElement("small");
+                time.textContent = when;
+                row.appendChild(time);
+            }
+            notificationList.appendChild(row);
+        });
+        emptyBox.hidden = items.length > 0;
+        clearNotifications.hidden = items.length === 0;
+    }
+    renderNotifications();
+
+    clearNotifications.addEventListener("click", function () {
+        if (window.confirm("Clear all notifications?")) {
+            saveData("mp_notifications", []);
+            renderNotifications();
+        }
+    });
+}
+
+/* ---------- Header hides when you scroll down and comes back when you scroll up ---------- */
+if (headerBar) {
+    let lastScrollY = window.scrollY;
+    let scrollTicking = false;
+
+    function updateHeader() {
+        const y = window.scrollY;
+        const headerHeight = headerBar.offsetHeight;
+        if (y <= headerHeight) {
+            headerBar.classList.remove("header-hidden");
+        } else if (y > lastScrollY + 8) {
+            headerBar.classList.add("header-hidden");
+            closePopup();
+        } else if (y < lastScrollY - 8) {
+            headerBar.classList.remove("header-hidden");
+        }
+        if (Math.abs(y - lastScrollY) > 8 || y <= headerHeight) {
+            lastScrollY = y;
+        }
+        scrollTicking = false;
+    }
+
+    window.addEventListener("scroll", function () {
+        if (!scrollTicking) {
+            scrollTicking = true;
+            window.requestAnimationFrame(updateHeader);
+        }
+    }, { passive: true });
+}
+
+/* ---------- Reader page: bottom bar and sliding panel ---------- */
+const readerBar = document.getElementById("reader-bar");
+if (readerBar) {
+    const readerPanel = document.getElementById("reader-panel");
+    const readerOverlay = document.getElementById("reader-overlay");
+    const readerTabs = Array.from(readerBar.querySelectorAll("button[data-tab]"));
+    const panelTabs = Array.from(readerPanel.querySelectorAll(".rp-tab"));
+    const percentText = document.getElementById("rp-percent");
+    let activeTab = null;
+
+    /* The chapters of this title (step 3 will move this into one data file) */
+    const CHAPTERS = [
+        { number: 1, title: "Chapter 1", href: "reader.html" }
+    ];
+    const CURRENT_CHAPTER = 1;
+    const currentIndex = CHAPTERS.findIndex(function (chapter) { return chapter.number === CURRENT_CHAPTER; });
+
+    document.getElementById("rp-chapter").textContent = "Ch. " + CURRENT_CHAPTER + " / " + CHAPTERS.length;
+
+    /* Prev and Next work as soon as there is another chapter */
+    function setupStep(id, chapter) {
+        const link = document.getElementById(id);
+        if (chapter) {
+            link.href = chapter.href;
+            link.classList.remove("disabled");
+            link.removeAttribute("aria-disabled");
+        }
+    }
+    setupStep("rp-prev", CHAPTERS[currentIndex - 1]);
+    setupStep("rp-next", CHAPTERS[currentIndex + 1]);
+
+    /* Contents drawer: slides in from the left */
+    const contentsDrawer = document.getElementById("contents-drawer");
+    const contentsOverlay = document.getElementById("contents-overlay");
+    const contentsList = document.getElementById("contents-list");
+
+    CHAPTERS.forEach(function (chapter) {
+        const item = document.createElement("li");
+        const link = document.createElement("a");
+        link.href = chapter.href;
+        link.textContent = chapter.title;
+        if (chapter.number === CURRENT_CHAPTER) {
+            link.className = "current";
+            link.setAttribute("aria-current", "page");
+            link.addEventListener("click", function (event) {
+                event.preventDefault();
+                closeContents();
+            });
+        }
+        item.appendChild(link);
+        contentsList.appendChild(item);
+    });
+
+    function openContents() {
+        closeReaderPanel();
+        contentsDrawer.classList.add("open");
+        contentsDrawer.setAttribute("aria-hidden", "false");
+        contentsOverlay.classList.add("open");
+    }
+
+    function closeContents() {
+        contentsDrawer.classList.remove("open");
+        contentsDrawer.setAttribute("aria-hidden", "true");
+        contentsOverlay.classList.remove("open");
+    }
+
+    document.getElementById("rp-contents-btn").addEventListener("click", openContents);
+    document.getElementById("contents-close").addEventListener("click", closeContents);
+    contentsOverlay.addEventListener("click", closeContents);
+
+    const hideButton = document.getElementById("rp-hide");
+    const progressBar = document.getElementById("rp-bar");
+    let lastTab = "read";
+
+    function updatePercent() {
+        const range = document.documentElement.scrollHeight - window.innerHeight;
+        const percent = range > 0 ? Math.min(100, Math.max(0, Math.round(window.scrollY / range * 100))) : 0;
+        percentText.textContent = percent + "%";
+        progressBar.style.width = percent + "%";
+    }
+
+    function showTab(name) {
+        lastTab = name;
+        activeTab = name;
+        panelTabs.forEach(function (tab) {
+            tab.hidden = tab.dataset.panel !== name;
+        });
+        readerTabs.forEach(function (tab) {
+            const on = tab.dataset.tab === name;
+            tab.classList.toggle("active", on);
+            tab.setAttribute("aria-expanded", on ? "true" : "false");
+        });
+        if (name === "read") {
+            updatePercent();
+        }
+    }
+
+    /* The menu is hidden while you read. Tapping the page slides it up from below. */
+    function openReaderPanel(name) {
+        showTab(name || lastTab);
+        readerPanel.classList.add("open");
+        readerPanel.setAttribute("aria-hidden", "false");
+        readerBar.classList.add("open");
+        readerOverlay.classList.add("open");
+    }
+
+    function closeReaderPanel() {
+        activeTab = null;
+        readerPanel.classList.remove("open");
+        readerPanel.setAttribute("aria-hidden", "true");
+        readerBar.classList.remove("open");
+        readerOverlay.classList.remove("open");
+    }
+
+    window.readerMenu = { open: openReaderPanel, close: closeReaderPanel };
+
+    readerTabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+            showTab(tab.dataset.tab);
+        });
+    });
+    hideButton.addEventListener("click", closeReaderPanel);
+
+    /* Tap outside the panel (on the dimmed page) to close it */
+    readerOverlay.addEventListener("click", closeReaderPanel);
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            closeReaderPanel();
+            closeContents();
+        }
+    });
+
+    /* A greyed-out Prev or Next does nothing */
+    readerPanel.querySelectorAll(".rp-nav .rp-btn").forEach(function (link) {
+        link.addEventListener("click", function (event) {
+            if (link.classList.contains("disabled")) {
+                event.preventDefault();
+            }
+        });
+    });
+
+    /* Add to Library */
+    const panelLibraryButton = document.getElementById("rp-library");
+    function updatePanelLibraryButton() {
+        const saved = getLibrary().includes(panelLibraryButton.dataset.id);
+        panelLibraryButton.textContent = saved ? "\u2713 In Library" : "+ Add to Library";
+        panelLibraryButton.title = saved ? "Remove from Library" : "Add to Library";
+        panelLibraryButton.classList.toggle("saved", saved);
+    }
+    panelLibraryButton.addEventListener("click", function () {
+        const id = panelLibraryButton.dataset.id;
+        let library = getLibrary();
+        if (library.includes(id)) {
+            library = library.filter(function (other) { return other !== id; });
+        } else {
+            library.push(id);
+        }
+        saveData("mp_library", library);
+        updatePanelLibraryButton();
+    });
+    updatePanelLibraryButton();
+
+    window.addEventListener("scroll", function () {
+        if (activeTab === "read") {
+            updatePercent();
+        }
+    }, { passive: true });
+}
+
+/* ---------- Reader page: Display and Settings tabs, Single page or Infinite scrolling ---------- */
+if (document.getElementById("reader-bar") && readerContent) {
+    const panelBox = document.getElementById("reader-panel");
+    const pageImages = Array.from(readerContent.querySelectorAll(".reader-img"));
+    let pageIndex = 0;
+
+    function saveReaderSetting(key, value) {
+        const current = loadData("mp_settings", {});
+        current[key] = value;
+        saveData("mp_settings", current);
+    }
+
+    /* Page buttons for Single page mode */
+    const pageNav = document.createElement("div");
+    pageNav.className = "page-nav";
+    pageNav.hidden = true;
+    pageNav.innerHTML = '<button type="button" class="page-btn" id="pn-prev"></button><span id="pn-count"></span><button type="button" class="page-btn" id="pn-next"></button>';
+    readerContent.insertAdjacentElement("afterend", pageNav);
+    const pnPrev = document.getElementById("pn-prev");
+    const pnNext = document.getElementById("pn-next");
+    const pnCount = document.getElementById("pn-count");
+
+    function chapterLink(id) {
+        const link = document.getElementById(id);
+        return link && !link.classList.contains("disabled") ? link.getAttribute("href") : null;
+    }
+
+    function showPage() {
+        pageImages.forEach(function (image, index) {
+            image.hidden = index !== pageIndex;
+        });
+        pnCount.textContent = "Page " + (pageIndex + 1) + " / " + pageImages.length;
+
+        const prevChapter = chapterLink("rp-prev");
+        const nextChapter = chapterLink("rp-next");
+        pnPrev.textContent = pageIndex > 0 ? "‹ Prev page" : "‹ Prev chapter";
+        pnPrev.disabled = pageIndex === 0 && !prevChapter;
+        pnNext.textContent = pageIndex < pageImages.length - 1 ? "Next page ›" : "Next chapter ›";
+        pnNext.disabled = pageIndex === pageImages.length - 1 && !nextChapter;
+    }
+
+    function goPage(step) {
+        const target = pageIndex + step;
+        if (target >= 0 && target < pageImages.length) {
+            pageIndex = target;
+            showPage();
+            readerContent.scrollIntoView({ block: "start" });
+        } else {
+            const link = chapterLink(step < 0 ? "rp-prev" : "rp-next");
+            if (link) {
+                window.location.href = link;
+            }
+        }
+    }
+    pnPrev.addEventListener("click", function () { goPage(-1); });
+    pnNext.addEventListener("click", function () { goPage(1); });
+
+    /* Tap the page to show the menu. In Single page mode the left side goes back a page, the right side goes forward, and the middle shows the menu. */
+    readerContent.addEventListener("click", function (event) {
+        if (getSettings().readerType === "single") {
+            const box = readerContent.getBoundingClientRect();
+            const across = (event.clientX - box.left) / box.width;
+            if (across < 0.3) {
+                goPage(-1);
+                return;
+            }
+            if (across > 0.7) {
+                goPage(1);
+                return;
+            }
+        }
+        window.readerMenu.open();
+    });
+
+    function applyReaderType() {
+        const single = getSettings().readerType === "single";
+        document.body.classList.toggle("reader-single", single);
+        pageNav.hidden = !single;
+        if (single) {
+            showPage();
+        } else {
+            pageImages.forEach(function (image) { image.hidden = false; });
+        }
+    }
+    applyReaderType();
+
+    /* Segmented choices (Light | Dark, Single page | Infinite scrolling, Full | Medium) */
+    function currentChoice(name) {
+        if (name === "theme") {
+            return document.documentElement.getAttribute("data-theme");
+        }
+        return getSettings()[name];
+    }
+
+    function showChoices() {
+        panelBox.querySelectorAll(".seg").forEach(function (group) {
+            const now = currentChoice(group.dataset.seg);
+            group.querySelectorAll(".seg-btn").forEach(function (button) {
+                const on = button.dataset.value === now;
+                button.classList.toggle("active", on);
+                button.setAttribute("aria-pressed", on ? "true" : "false");
+            });
+        });
+        const darkNow = document.documentElement.getAttribute("data-theme") === "dark";
+        panelBox.querySelectorAll(".swatch").forEach(function (swatch) {
+            const on = darkNow && swatch.dataset.accent === getSettings().accent;
+            swatch.classList.toggle("active", on);
+            swatch.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        panelBox.querySelectorAll("input[data-setting]").forEach(function (box) {
+            box.checked = getSettings()[box.dataset.setting];
+        });
+    }
+    showChoices();
+    new MutationObserver(showChoices).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-accent"] });
+
+    panelBox.addEventListener("click", function (event) {
+        const swatch = event.target.closest(".swatch");
+        if (swatch) {
+            /* A colour theme is a Dark mode with a colour, so picking one switches to Dark */
+            saveReaderSetting("accent", swatch.dataset.accent);
+            chooseMenuTheme("dark");
+            showChoices();
+            return;
+        }
+        const button = event.target.closest(".seg-btn");
+        if (!button) {
+            return;
+        }
+        const name = button.closest(".seg").dataset.seg;
+        if (name === "theme") {
+            chooseMenuTheme(button.dataset.value);
+        } else {
+            saveReaderSetting(name, button.dataset.value);
+            if (name === "readerType") {
+                applyReaderType();
+            } else if (name === "width") {
+                window.applyReaderWidth();
+            }
+        }
+        showChoices();
+    });
+
+    panelBox.addEventListener("change", function (event) {
+        const box = event.target.closest("input[data-setting]");
+        if (box) {
+            saveReaderSetting(box.dataset.setting, box.checked);
+        }
+    });
+}
+
+/* ---------- Reader page: More tab (Report, Share link, Back to top, Novel page) ---------- */
+if (document.getElementById("reader-bar")) {
+    const moreGrid = document.getElementById("more-grid");
+    const reportForm = document.getElementById("report-form");
+    const reportDone = document.getElementById("report-done");
+    const reportNote = document.getElementById("report-note");
+    const reportSend = document.getElementById("report-send");
+    const reasonButtons = Array.from(reportForm.querySelectorAll(".rep-reason"));
+    let chosenReason = "";
+
+    function showMoreView(view) {
+        moreGrid.hidden = view !== "grid";
+        reportForm.hidden = view !== "form";
+        reportDone.hidden = view !== "done";
+    }
+
+    function resetReport() {
+        chosenReason = "";
+        reasonButtons.forEach(function (button) {
+            button.classList.remove("active");
+            button.setAttribute("aria-pressed", "false");
+        });
+        reportNote.value = "";
+        reportSend.disabled = true;
+        showMoreView("grid");
+    }
+
+    /* Go back to the four buttons whenever the menu is closed or another tab is used */
+    ["rp-hide", "reader-overlay"].forEach(function (id) {
+        document.getElementById(id).addEventListener("click", resetReport);
+    });
+    document.querySelectorAll("#reader-bar button[data-tab]").forEach(function (tab) {
+        tab.addEventListener("click", resetReport);
+    });
+
+    document.getElementById("more-report").addEventListener("click", function () {
+        showMoreView("form");
+    });
+    document.getElementById("report-back").addEventListener("click", resetReport);
+    document.getElementById("report-ok").addEventListener("click", function () {
+        resetReport();
+        window.readerMenu.close();
+    });
+
+    reasonButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+            chosenReason = button.textContent;
+            reasonButtons.forEach(function (other) {
+                const on = other === button;
+                other.classList.toggle("active", on);
+                other.setAttribute("aria-pressed", on ? "true" : "false");
+            });
+            reportSend.disabled = false;
+        });
+    });
+
+    reportForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        if (!chosenReason) {
+            return;
+        }
+        const saved = loadData("mp_reports", []);
+        const list = Array.isArray(saved) ? saved : [];
+        list.push({
+            chapter: "blue-will-ch1",
+            reason: chosenReason,
+            note: reportNote.value.trim().slice(0, 300),
+            time: new Date().toISOString()
+        });
+        saveData("mp_reports", list.slice(-50));
+        showMoreView("done");
+    });
+
+    document.getElementById("more-top").addEventListener("click", function () {
+        window.readerMenu.close();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("more-share").addEventListener("click", function () {
+        const address = window.location.href;
+        if (navigator.share) {
+            navigator.share({ title: document.title, url: address }).catch(function () {});
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(address).then(function () {
+                showToast("Link copied.");
+            }, function () {
+                window.prompt("Copy this link:", address);
+            });
+        } else {
+            window.prompt("Copy this link:", address);
+        }
+    });
+}
+
+/* ---------- Details page: tabs and Report ---------- */
+if (document.getElementById("details-report-btn")) {
+    const dTabs = Array.from(document.querySelectorAll(".d-tab"));
+    const dPanels = Array.from(document.querySelectorAll(".d-panel"));
+    dTabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+            dTabs.forEach(function (other) { other.classList.toggle("active", other === tab); });
+            dPanels.forEach(function (panel) { panel.hidden = panel.dataset.dpanel !== tab.dataset.dtab; });
+        });
+    });
+
+    const dForm = document.getElementById("d-report");
+    const dNote = document.getElementById("d-report-note");
+    const dSend = document.getElementById("d-report-send");
+    const dReasons = Array.from(dForm.querySelectorAll(".rep-reason"));
+    let dChosen = "";
+
+    function closeDetailsReport() {
+        dChosen = "";
+        dReasons.forEach(function (b) { b.classList.remove("active"); b.setAttribute("aria-pressed", "false"); });
+        dNote.value = "";
+        dSend.disabled = true;
+        dForm.hidden = true;
+    }
+    document.getElementById("details-report-btn").addEventListener("click", function () {
+        dForm.hidden = !dForm.hidden;
+    });
+    document.getElementById("d-report-cancel").addEventListener("click", closeDetailsReport);
+    dReasons.forEach(function (button) {
+        button.addEventListener("click", function () {
+            dChosen = button.textContent;
+            dReasons.forEach(function (other) {
+                const on = other === button;
+                other.classList.toggle("active", on);
+                other.setAttribute("aria-pressed", on ? "true" : "false");
+            });
+            dSend.disabled = false;
+        });
+    });
+    dForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        if (!dChosen) { return; }
+        const saved = loadData("mp_reports", []);
+        const list = Array.isArray(saved) ? saved : [];
+        list.push({ title: "blue-will", reason: dChosen, note: dNote.value.trim().slice(0, 300), time: new Date().toISOString() });
+        saveData("mp_reports", list.slice(-50));
+        closeDetailsReport();
+        showToast("Report saved on this device.");
     });
 }
