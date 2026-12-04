@@ -2055,22 +2055,26 @@ a.rp-tile{
   margin:0;
   padding:6px 8px;
   font-size:20px;
-  text-align:center;
+  text-align:left;
   background-color:transparent;
 }
 .details-report-btn{
   display:flex;
   align-items:center;
   gap:5px;
-  margin:5px 6px 5px 0;
-  padding:0 10px;
+  align-self:center;
+  justify-content:center;
+  width:34px;
+  height:34px;
+  margin:0 6px 0 0;
+  padding:0;
   font-size:13px;
   font-weight:700;
   font-family:inherit;
   color:inherit;
   background-color:rgba(0,0,0,0.15);
   border:1px solid rgba(0,0,0,0.3);
-  border-radius:999px;
+  border-radius:8px;
   cursor:pointer;
 }
 .d-report{
