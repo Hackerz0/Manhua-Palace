@@ -1732,3 +1732,12 @@ if (document.getElementById("reader-bar") && readerContent && ACTIVE_TITLE && AC
         }
     }, { passive: true });
 }
+
+/* ---------- Connection test: open any page with ?sbtest=1 ---------- */
+if (new URLSearchParams(window.location.search).get("sbtest") && window.sbGet) {
+    window.sbGet("titles?select=id,name,approved").then(function (rows) {
+        showToast("Connected. Titles on the server: " + rows.length);
+    }, function (error) {
+        showToast("Not connected: " + error.message);
+    });
+}
