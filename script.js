@@ -1237,7 +1237,7 @@ if (profileForm) {
         const axp = authorXp();
         const alevel = levelFor(axp);
         authorBox.hidden = false;
-        document.getElementById("pf-author-level").textContent = "AUTHOR LV " + alevel;
+        document.getElementById("pf-author-level").textContent = "CREATOR LV " + alevel;
         document.getElementById("pf-author-xp").textContent = alevel === 5 ? axp + " XP (max level)" : axp + " / " + floors[alevel + 1] + " XP";
         document.getElementById("pf-author-fill").style.width = alevel === 5 ? "100%" : Math.min(100, Math.round((axp - floors[alevel]) / (floors[alevel + 1] - floors[alevel]) * 100)) + "%";
     }
