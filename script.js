@@ -1062,7 +1062,7 @@ function isSignedIn() {
     return !!loadData("mp_user", null);
 }
 function levelFloors() {
-    return [0, 0, 50, 150, 400, 1000];
+    return [0, 0, 100, 500, 1500, 3000];
 }
 /* XP from reading: 10 XP for each day on which you read 10 or more chapters */
 function readingXp(stats) {
