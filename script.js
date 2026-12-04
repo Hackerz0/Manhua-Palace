@@ -1029,7 +1029,8 @@ if (profileButton) {
 
     const popupName = document.createElement("div");
     popupName.className = "popup-title";
-    popupName.textContent = getProfile().name || "Guest reader";
+    popupName.innerHTML = levelIcon(levelNow(currentXp(getStats()))) + " ";
+    popupName.appendChild(document.createTextNode(getProfile().name || "Guest reader"));
     profilePopup.appendChild(popupName);
 
     [["profile.html", ICON_PROFILE, "Profile"], ["profile.html#settings", ICON_SETTINGS, "Settings"]].forEach(function (item) {
@@ -1051,17 +1052,57 @@ function getStats() {
     const saved = loadData("mp_stats", {});
     return {
         seconds: Number(saved.seconds) > 0 ? Number(saved.seconds) : 0,
-        read: Array.isArray(saved.read) ? saved.read : []
+        read: Array.isArray(saved.read) ? saved.read : [],
+        days: saved.days && typeof saved.days === "object" ? saved.days : {}
     };
 }
-function levelInfo(xp) {
-    const level = 1 + Math.floor(Math.sqrt(xp / 50));
-    const start = 50 * (level - 1) * (level - 1);
-    const next = 50 * level * level;
-    return { level: level, start: start, next: next, xp: xp };
+
+/* Levels. Level 0 is a guest (not signed in). Signing in starts you at level 1. */
+function isSignedIn() {
+    return !!loadData("mp_user", null);
+}
+function levelFloors() {
+    return [0, 0, 50, 150, 400, 1000];
+}
+/* XP from reading: 10 XP for each day on which you read 10 or more chapters */
+function readingXp(stats) {
+    let xp = 0;
+    Object.keys(stats.days).forEach(function (day) {
+        if (Array.isArray(stats.days[day]) && stats.days[day].length >= 10) { xp += 10; }
+    });
+    return xp;
+}
+/* XP from uploads: 1 XP for every 100 views on your own uploads (no uploads yet) */
+function uploadXp() {
+    return 0;
 }
 function currentXp(stats) {
-    return stats.read.length * 10 + Math.floor(stats.seconds / 60);
+    return readingXp(stats) + uploadXp();
+}
+function levelNow(xp) {
+    if (!isSignedIn()) { return 0; }
+    const floors = levelFloors();
+    let level = 1;
+    for (let n = 2; n <= 5; n += 1) {
+        if (xp >= floors[n]) { level = n; }
+    }
+    return level;
+}
+function levelColour(level) {
+    return ["#8a8a8a", "#3b82f6", "#22c55e", "#a855f7", "#f97316", "#eab308"][level] || "#8a8a8a";
+}
+function levelIcon(level) {
+    return '<svg class="lv-icon" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="Level ' + level + '">' +
+        '<path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z" fill="' + levelColour(level) + '"/>' +
+        '<text x="12" y="15.5" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" font-family="sans-serif">' + level + '</text></svg>';
+}
+/* How many chapters of a series must be read before a review (series with fewer chapters: all of them) */
+function reviewNeeds(level) {
+    return { 1: 15, 2: 10, 3: 7, 4: 5, 5: 3 }[level] || 0;
+}
+function canReview(level, chaptersInSeries, readInSeries) {
+    if (level < 1) { return false; }
+    return readInSeries >= Math.min(reviewNeeds(level), chaptersInSeries);
 }
 
 /* Count reading time and finished chapters (reader page only) */
@@ -1075,10 +1116,18 @@ if (document.getElementById("reader-bar") && typeof ACTIVE_TITLE !== "undefined"
 
     function markRead(key) {
         const stats = getStats();
+        let changed = false;
         if (stats.read.indexOf(key) === -1) {
             stats.read.push(key);
-            saveData("mp_stats", stats);
+            changed = true;
         }
+        const today = new Date().toISOString().slice(0, 10);
+        if (!Array.isArray(stats.days[today])) { stats.days[today] = []; }
+        if (stats.days[today].indexOf(key) === -1) {
+            stats.days[today].push(key);
+            changed = true;
+        }
+        if (changed) { saveData("mp_stats", stats); }
     }
     const endBox = document.querySelector(".reader-end");
     if (endBox && "IntersectionObserver" in window) {
@@ -1142,15 +1191,33 @@ if (profileForm) {
     /* Stats, level and badges */
     const stats = getStats();
     const xp = currentXp(stats);
-    const info = levelInfo(xp);
+    const level = levelNow(xp);
+    const floors = levelFloors();
     const hours = stats.seconds / 3600;
     document.getElementById("pf-hours").textContent = hours < 10 ? hours.toFixed(1) : String(Math.round(hours));
     document.getElementById("pf-chapters").textContent = String(stats.read.length);
-    document.getElementById("pf-level").textContent = "LV " + info.level;
-    document.getElementById("pf-xp").textContent = xp + " / " + info.next + " XP";
-    document.getElementById("pf-bar-fill").style.width = Math.min(100, Math.round((xp - info.start) / (info.next - info.start) * 100)) + "%";
-    document.getElementById("pf-perk-level").textContent = "Level " + info.level;
-    document.getElementById("pf-perk-next").textContent = "(" + (info.next - xp) + " XP to level " + (info.level + 1) + ")";
+    document.getElementById("pf-name-icon").innerHTML = levelIcon(level);
+    document.getElementById("pf-badge").textContent = level === 0 ? "Guest" : "Level " + level;
+    const fill = document.getElementById("pf-bar-fill");
+    if (level === 0) {
+        document.getElementById("pf-level").textContent = "LV 0 (Guest)";
+        document.getElementById("pf-xp").textContent = "Sign in to start";
+        fill.style.width = "0%";
+        document.getElementById("pf-perk-level").textContent = "Level 0 (Guest)";
+        document.getElementById("pf-perk-next").textContent = "Sign in to start at level 1. Guests can read chapters but cannot comment or review.";
+    } else if (level === 5) {
+        document.getElementById("pf-level").textContent = "LV 5";
+        document.getElementById("pf-xp").textContent = xp + " XP (max level)";
+        fill.style.width = "100%";
+        document.getElementById("pf-perk-level").textContent = "Level 5";
+        document.getElementById("pf-perk-next").textContent = "(max level)";
+    } else {
+        document.getElementById("pf-level").textContent = "LV " + level;
+        document.getElementById("pf-xp").textContent = xp + " / " + floors[level + 1] + " XP";
+        fill.style.width = Math.min(100, Math.round((xp - floors[level]) / (floors[level + 1] - floors[level]) * 100)) + "%";
+        document.getElementById("pf-perk-level").textContent = "Level " + level;
+        document.getElementById("pf-perk-next").textContent = "(" + (floors[level + 1] - xp) + " XP to level " + (level + 1) + ")";
+    }
 
     const badgeBox = document.getElementById("pf-badges");
     [["First chapter", stats.read.length >= 1], ["10 chapters", stats.read.length >= 10], ["1 hour reader", stats.seconds >= 3600], ["Collector", getLibrary().length >= 3]].forEach(function (b) {

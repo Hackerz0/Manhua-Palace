@@ -2506,3 +2506,19 @@ a.rp-tile{
   background-color:var(--field);
   color:var(--text);
 }
+
+.profile-name{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.pf-name-icon{
+  display:inline-flex;
+  flex-shrink:0;
+}
+.lv-icon{
+  vertical-align:middle;
+}
+#profile-popup .popup-title .lv-icon{
+  margin-right:2px;
+}
