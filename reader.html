@@ -5,18 +5,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Blue Will: The Endless Path - Chapter 1 - Panel Atlas</title>
-  <link rel="icon" href="favicon.svg?v=20261203t" type="image/svg+xml">
-  <link rel="icon" href="favicon-32.png?v=20261203t" sizes="32x32" type="image/png">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261203t">
-  <link rel="stylesheet" href="style.css?v=20261203t">
-  <script src="theme.js?v=20261203t"></script>
+  <link rel="icon" href="favicon.svg?v=20261204a" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png?v=20261204a" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261204a">
+  <link rel="stylesheet" href="style.css?v=20261204a">
+  <script src="theme.js?v=20261204a"></script>
 </head>
 
 <body>
 
 <header>
  <button id="header_btn" aria-label="Open menu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-  <a href="index.html" class="brand"><img src="favicon.svg?v=20261203t" alt="" class="brand-logo" width="26" height="26"><h1>Panel Atlas</h1></a>
+  <a href="index.html" class="brand"><img src="favicon.svg?v=20261204a" alt="" class="brand-logo" width="26" height="26"><h1>Panel Atlas</h1></a>
 <div class="right-buttons">
   <button id="search-btn" aria-label="Search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
   <button id="notification-btn" aria-label="Notifications"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0112 0c0 6 2 7 2 7H4s2-1 2-7z"/><path d="M10 20a2 2 0 004 0"/></svg></button>
@@ -93,7 +93,28 @@
     <div class="rp-row"><span class="rp-label">Colour</span><div class="swatches" role="group" aria-label="Colour theme"><button type="button" class="swatch" data-accent="" style="--sw1:#1E1E1E;--sw2:#3A3A3A" aria-label="Black" title="Black"></button><button type="button" class="swatch" data-accent="blue" style="--sw1:#3B82F6;--sw2:#22D3EE" aria-label="Ocean" title="Ocean"></button><button type="button" class="swatch" data-accent="green" style="--sw1:#22C55E;--sw2:#14B8A6" aria-label="Forest" title="Forest"></button><button type="button" class="swatch" data-accent="purple" style="--sw1:#8B5CF6;--sw2:#EC4899" aria-label="Royal" title="Royal"></button><button type="button" class="swatch" data-accent="red" style="--sw1:#F43F5E;--sw2:#F97316" aria-label="Crimson" title="Crimson"></button><button type="button" class="swatch" data-accent="orange" style="--sw1:#FBBF24;--sw2:#F97316" aria-label="Sunset" title="Sunset"></button></div></div>
     <div class="rp-row"><span class="rp-label">Reader type</span><div class="seg" data-seg="readerType" role="group" aria-label="Reader type"><button type="button" class="seg-btn" data-value="single">Single page</button><button type="button" class="seg-btn" data-value="infinite">Infinite scrolling</button></div></div>
   </div>
-  <div class="rp-tab" data-panel="more" hidden><p class="rp-soon">More options are coming in the next step.</p></div>
+  <div class="rp-tab" data-panel="more" hidden>
+    <div class="more-grid" id="more-grid">
+      <button type="button" class="rp-tile" id="more-report"><span class="rp-tile-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22V4M4 4h13l-2 4 2 4H4"/></svg></span><span class="rp-tile-text">Report</span></button>
+      <button type="button" class="rp-tile" id="more-share"><span class="rp-tile-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></span><span class="rp-tile-text">Share link</span></button>
+      <button type="button" class="rp-tile" id="more-top"><span class="rp-tile-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span><span class="rp-tile-text">Back to top</span></button>
+      <a href="details.html" class="rp-tile" id="more-novel"><span class="rp-tile-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5c3-1 6-1 10 1v14c-4-2-7-2-10-1z"/><path d="M22 5c-3-1-6-1-10 1v14c4-2 7-2 10-1z"/></svg></span><span class="rp-tile-text">Novel page</span></a>
+    </div>
+    <form class="report-form" id="report-form" hidden>
+      <div class="report-title">Report this chapter</div>
+      <div class="rep-reasons" role="group" aria-label="Reason"><button type="button" class="rep-reason" aria-pressed="false">Images missing or broken</button><button type="button" class="rep-reason" aria-pressed="false">Wrong chapter or title</button><button type="button" class="rep-reason" aria-pressed="false">Copyright problem</button><button type="button" class="rep-reason" aria-pressed="false">Bad or unsafe content</button><button type="button" class="rep-reason" aria-pressed="false">Something else</button></div>
+      <textarea id="report-note" rows="2" maxlength="300" placeholder="Add details (optional)"></textarea>
+      <div class="report-actions">
+        <button type="button" class="rp-btn" id="report-back">Back</button>
+        <button type="submit" class="rp-primary" id="report-send" disabled>Send report</button>
+      </div>
+    </form>
+    <div class="report-done" id="report-done" hidden>
+      <div class="report-title">Report saved</div>
+      <p>Thank you. Your report is saved on this device only. It is not sent anywhere yet, because the site has no server.</p>
+      <button type="button" class="rp-primary" id="report-ok">Done</button>
+    </div>
+  </div>
 </section>
 
 <nav id="reader-bar" aria-label="Reader tabs">
@@ -114,7 +135,7 @@
   <ul id="contents-list" class="cd-list"></ul>
 </aside>
 
-<script src="script.js?v=20261203t"></script>
+<script src="script.js?v=20261204a"></script>
 
 </body>
 </html>

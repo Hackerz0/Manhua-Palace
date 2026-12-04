@@ -1271,3 +1271,97 @@ if (document.getElementById("reader-bar") && readerContent) {
         }
     });
 }
+
+/* ---------- Reader page: More tab (Report, Share link, Back to top, Novel page) ---------- */
+if (document.getElementById("reader-bar")) {
+    const moreGrid = document.getElementById("more-grid");
+    const reportForm = document.getElementById("report-form");
+    const reportDone = document.getElementById("report-done");
+    const reportNote = document.getElementById("report-note");
+    const reportSend = document.getElementById("report-send");
+    const reasonButtons = Array.from(reportForm.querySelectorAll(".rep-reason"));
+    let chosenReason = "";
+
+    function showMoreView(view) {
+        moreGrid.hidden = view !== "grid";
+        reportForm.hidden = view !== "form";
+        reportDone.hidden = view !== "done";
+    }
+
+    function resetReport() {
+        chosenReason = "";
+        reasonButtons.forEach(function (button) {
+            button.classList.remove("active");
+            button.setAttribute("aria-pressed", "false");
+        });
+        reportNote.value = "";
+        reportSend.disabled = true;
+        showMoreView("grid");
+    }
+
+    /* Go back to the four buttons whenever the menu is closed or another tab is used */
+    ["rp-hide", "reader-overlay"].forEach(function (id) {
+        document.getElementById(id).addEventListener("click", resetReport);
+    });
+    document.querySelectorAll("#reader-bar button[data-tab]").forEach(function (tab) {
+        tab.addEventListener("click", resetReport);
+    });
+
+    document.getElementById("more-report").addEventListener("click", function () {
+        showMoreView("form");
+    });
+    document.getElementById("report-back").addEventListener("click", resetReport);
+    document.getElementById("report-ok").addEventListener("click", function () {
+        resetReport();
+        window.readerMenu.close();
+    });
+
+    reasonButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+            chosenReason = button.textContent;
+            reasonButtons.forEach(function (other) {
+                const on = other === button;
+                other.classList.toggle("active", on);
+                other.setAttribute("aria-pressed", on ? "true" : "false");
+            });
+            reportSend.disabled = false;
+        });
+    });
+
+    reportForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        if (!chosenReason) {
+            return;
+        }
+        const saved = loadData("mp_reports", []);
+        const list = Array.isArray(saved) ? saved : [];
+        list.push({
+            chapter: "blue-will-ch1",
+            reason: chosenReason,
+            note: reportNote.value.trim().slice(0, 300),
+            time: new Date().toISOString()
+        });
+        saveData("mp_reports", list.slice(-50));
+        showMoreView("done");
+    });
+
+    document.getElementById("more-top").addEventListener("click", function () {
+        window.readerMenu.close();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("more-share").addEventListener("click", function () {
+        const address = window.location.href;
+        if (navigator.share) {
+            navigator.share({ title: document.title, url: address }).catch(function () {});
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(address).then(function () {
+                showToast("Link copied.");
+            }, function () {
+                window.prompt("Copy this link:", address);
+            });
+        } else {
+            window.prompt("Copy this link:", address);
+        }
+    });
+}
