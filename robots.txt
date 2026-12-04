@@ -5,4 +5,4 @@ Disallow: /notifications.html
 Disallow: /settings.html
 Disallow: /library.html
 
-Sitemap: https://hackerz0.github.io/Panel-Atlas/sitemap.xml
+Sitemap: https://panel-atlas.github.io/sitemap.xml
