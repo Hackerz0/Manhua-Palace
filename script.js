@@ -193,6 +193,126 @@ document.addEventListener("keydown", function (event) {
 });
 
 
+
+/* ---------- Build the Home sections and Filter cards from titles.js ---------- */
+function statusText(item) {
+    return item.status.charAt(0).toUpperCase() + item.status.slice(1);
+}
+function slugOf(name) {
+    return name.toLowerCase().replace(/ /g, "-");
+}
+function lastChapter(item) {
+    return item.chapters[item.chapters.length - 1];
+}
+function textEl(tag, className, text) {
+    const el = document.createElement(tag);
+    if (className) { el.className = className; }
+    el.textContent = text;
+    return el;
+}
+function detailsHref(item) {
+    return item.chapters.length ? "details.html?title=" + item.id : "#";
+}
+
+document.querySelectorAll("[data-home]").forEach(function (box) {
+    const all = (window.TITLES || []).slice();
+    const by = box.dataset.home;
+    let list;
+    if (by === "new") {
+        list = all.sort(function (a, b) { return b.added.localeCompare(a.added); });
+    } else if (by === "popular") {
+        list = all.sort(function (a, b) { return b.reviews - a.reviews; });
+    } else if (by === "updated") {
+        list = all.sort(function (a, b) { return b.updated.localeCompare(a.updated); });
+    } else {
+        list = all.filter(function (item) { return item.status.toLowerCase() === "completed"; });
+    }
+    list.slice(0, 2).forEach(function (item) {
+        const card = document.createElement("div");
+        card.className = "home-card";
+        if (item.cover) {
+            const image = document.createElement("img");
+            image.src = item.cover;
+            image.className = "home-img";
+            image.alt = "";
+            card.appendChild(image);
+        } else {
+            card.appendChild(textEl("div", "cover-placeholder", "No Cover"));
+        }
+        const name = document.createElement("h3");
+        name.textContent = item.name;
+        const label = document.createElement("p");
+        const bold = document.createElement("b");
+        const last = lastChapter(item);
+        bold.textContent = by === "completed" ? "Completed" : "Ch-" + (last ? last.number : 0);
+        label.appendChild(bold);
+        if (item.chapters.length) {
+            const link = document.createElement("a");
+            link.href = detailsHref(item);
+            link.className = "detail-btn";
+            link.appendChild(name);
+            card.appendChild(link);
+            const read = document.createElement("a");
+            read.href = last ? chapterHref(item.id, last.number) : "#";
+            read.className = "reader-btn";
+            read.appendChild(label);
+            card.appendChild(read);
+        } else {
+            card.appendChild(name);
+            card.appendChild(label);
+        }
+        box.appendChild(card);
+    });
+});
+
+const filterListBox = document.getElementById("novel-list");
+if (filterListBox) {
+    const holder = document.getElementById("no-results");
+    (window.TITLES || []).forEach(function (item) {
+        const card = document.createElement("div");
+        card.className = "novel-card";
+        card.dataset.status = item.status.toLowerCase();
+        card.dataset.genres = item.genres.map(slugOf).join(" ");
+        card.dataset.added = item.added;
+        card.dataset.updated = item.updated;
+        card.dataset.chapters = String(item.chapters.length);
+        card.dataset.rating = String(item.rating);
+        card.dataset.reviews = String(item.reviews);
+        const first = item.chapters[0];
+        const rating = item.rating ? item.rating + (item.reviews ? " (" + item.reviews + ")" : "") : "N/A";
+        card.innerHTML = '<h2 class="novel-title"></h2><hr><div class="novel-top"></div><div class="main-bottom"><div class="genres"></div><p><b>Description:</b> <span class="desc"></span></p></div>';
+        card.querySelector(".novel-title").textContent = item.name;
+        const top = card.querySelector(".novel-top");
+        if (item.cover) {
+            const image = document.createElement("img");
+            image.className = "img-placeholder";
+            image.src = item.cover;
+            image.alt = "Cover";
+            top.appendChild(image);
+        } else {
+            top.appendChild(textEl("div", "cover-box", "No Cover"));
+        }
+        const info = document.createElement("div");
+        info.className = "novel-info";
+        [["Status: " + statusText(item)], ["Views: " + item.views], ["Chapters: " + item.chapters.length], ["Rating: ★ " + rating]].forEach(function (row) {
+            info.appendChild(textEl("div", "stat-box", row[0]));
+        });
+        const buttons = document.createElement("div");
+        buttons.className = "button-box";
+        const details = textEl("a", "details-btn", " Details");
+        details.href = detailsHref(item);
+        const start = textEl("a", "details-btn", " Start Reading");
+        start.href = first ? chapterHref(item.id, first.number) : "#";
+        buttons.appendChild(details);
+        buttons.appendChild(start);
+        info.appendChild(buttons);
+        top.appendChild(info);
+        card.querySelector(".genres").textContent = "Genres: " + item.genres.join(", ");
+        card.querySelector(".desc").textContent = item.summary;
+        filterListBox.insertBefore(card, holder);
+    });
+}
+
 /* Search, order and filters (Filter page only) */
 const novelList = document.getElementById("novel-list");
 
@@ -1488,7 +1608,7 @@ if (document.getElementById("details-report-btn") && ACTIVE_TITLE) {
     const cover = document.querySelector('[data-f="cover"]');
     cover.src = item.cover;
     cover.alt = item.name + " cover";
-    document.querySelector('[data-f="start"]').href = chapterHref(item.id, item.chapters[0].number);
+    if (item.chapters.length) { document.querySelector('[data-f="start"]').href = chapterHref(item.id, item.chapters[0].number); }
     document.querySelector(".library-btn").dataset.id = item.id;
     const chips = document.querySelector('[data-f="genres"]');
     item.genres.forEach(function (name) {
