@@ -2272,3 +2272,17 @@ a.rp-tile{
 :is([data-theme="dark"],[data-theme="light"]) .reader-btn{
   color:var(--text);
 }
+
+/* ---------- Reader: next chapter in Infinite scrolling ---------- */
+.chapter-divider{
+  margin:18px 0 10px;
+  padding:10px;
+  font-size:16px;
+  font-weight:700;
+  text-align:center;
+  border-top:1px solid gray;
+  border-bottom:1px solid gray;
+}
+.reader-single .next-chapter{
+  display:none;
+}

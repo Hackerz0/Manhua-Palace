@@ -1624,3 +1624,82 @@ if (document.getElementById("details-report-btn") && ACTIVE_TITLE) {
         links.appendChild(link);
     });
 }
+
+/* ---------- Reader page: Infinite scrolling loads the next chapter below ---------- */
+if (document.getElementById("reader-bar") && readerContent && ACTIVE_TITLE && ACTIVE_CHAPTER) {
+    const allChapters = ACTIVE_TITLE.chapters;
+    let loadedIndex = allChapters.indexOf(ACTIVE_CHAPTER);
+
+    function showChapterEnd(chapter) {
+        const at = allChapters.indexOf(chapter);
+        const before = allChapters[at - 1];
+        const after = allChapters[at + 1];
+        document.querySelector(".reader-end p").textContent = "End of " + chapter.title;
+        document.querySelectorAll(".chapter-nav").forEach(function (bar) {
+            const links = bar.querySelectorAll("a");
+            [before, after].forEach(function (step, n) {
+                if (step) {
+                    links[n].href = chapterHref(ACTIVE_TITLE.id, step.number);
+                    links[n].classList.remove("disabled");
+                    links[n].removeAttribute("aria-disabled");
+                } else {
+                    links[n].removeAttribute("href");
+                    links[n].classList.add("disabled");
+                    links[n].setAttribute("aria-disabled", "true");
+                }
+            });
+            bar.querySelector("span").textContent = "Chapter " + chapter.number;
+        });
+        const menuPrev = document.getElementById("rp-prev");
+        const menuNext = document.getElementById("rp-next");
+        [[menuPrev, before], [menuNext, after]].forEach(function (pair) {
+            if (pair[1]) {
+                pair[0].href = chapterHref(ACTIVE_TITLE.id, pair[1].number);
+                pair[0].classList.remove("disabled");
+                pair[0].removeAttribute("aria-disabled");
+            } else {
+                pair[0].removeAttribute("href");
+                pair[0].classList.add("disabled");
+                pair[0].setAttribute("aria-disabled", "true");
+            }
+        });
+        document.getElementById("rp-chapter").textContent = "Ch. " + chapter.number + " / " + allChapters.length;
+    }
+
+    function loadNextChapter() {
+        const next = allChapters[loadedIndex + 1];
+        if (!next) {
+            return;
+        }
+        loadedIndex += 1;
+        const block = document.createElement("div");
+        block.className = "next-chapter";
+        const heading = document.createElement("div");
+        heading.className = "chapter-divider";
+        heading.textContent = next.title;
+        block.appendChild(heading);
+        next.pages.forEach(function (src, index) {
+            const image = document.createElement("img");
+            image.className = "reader-img";
+            image.src = src;
+            image.alt = next.title + " page " + (index + 1);
+            block.appendChild(image);
+        });
+        readerContent.appendChild(block);
+        if (window.applyReaderWidth) {
+            window.applyReaderWidth();
+        }
+        showChapterEnd(next);
+        history.replaceState(null, "", chapterHref(ACTIVE_TITLE.id, next.number));
+    }
+
+    window.addEventListener("scroll", function () {
+        if (getSettings().readerType !== "infinite") {
+            return;
+        }
+        const left = document.documentElement.scrollHeight - window.scrollY - window.innerHeight;
+        if (left < 1500) {
+            loadNextChapter();
+        }
+    }, { passive: true });
+}
