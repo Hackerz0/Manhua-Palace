@@ -2273,7 +2273,7 @@ if (new URLSearchParams(window.location.search).get("sbtest") && window.sbGet) {
 /* ---------- Creator tab: upload form (layout and checks only; sending comes with sign in) ---------- */
 const creatorForm = document.getElementById("cr-form");
 if (creatorForm) {
-    const MIN_PAGES = 10;
+    const MIN_PAGES = 1; /* the 10-page minimum is switched off for now */
     const MAX_PAGES = 80;
     const MAX_PAGE_BYTES = 10 * 1024 * 1024; /* before we shrink it */
     const MAX_COVER_BYTES = 10 * 1024 * 1024;
@@ -2572,8 +2572,8 @@ function loadMyUploads() {
                 go.disabled = true;
                 countPieces(files).then(function (n) {
                     msg.textContent = files.length + " files = " + n + " pages";
-                    go.disabled = !(n >= 10 && n <= 80 && !bad.length);
-                    if (n < 10) { msg.textContent += ". At least 10 pages are needed."; }
+                    go.disabled = !(n >= 1 && n <= 80 && !bad.length);
+                    if (n < 1) { msg.textContent += ". Add at least 1 page."; }
                     if (n > 80) { msg.textContent += ". At most 80 pages."; }
                     if (bad.length) { msg.textContent += ". Pages must be WebP, JPG or PNG, up to 10 MB."; }
                 });
