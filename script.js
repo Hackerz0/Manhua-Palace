@@ -2642,7 +2642,7 @@ if (document.getElementById("rv-stats") && ACTIVE_TITLE) {
             list.forEach(function (r) {
                 const card = textEl("div", "rv-card", "");
                 const head = textEl("div", "rv-card-head", "");
-                head.appendChild(textEl("span", "rv-card-name", r.mine ? "You" : (r.name || "Reader")));
+                head.appendChild(textEl("span", "rv-card-name", r.mine ? (getProfile().name || "Reader") : (r.name || "Reader")));
                 if (r.ts) { head.appendChild(textEl("span", "rv-card-date", new Date(r.ts).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }))); }
                 card.appendChild(head);
                 card.appendChild(textEl("div", "rv-card-stars", starText(r.rating)));

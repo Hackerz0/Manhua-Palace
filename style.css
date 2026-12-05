@@ -2811,3 +2811,4 @@ select.pf-input{
 .rv-card-body.clamp{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .rv-more{background:none;border:0;color:inherit;opacity:.7;font:inherit;font-size:13px;padding:4px 0;cursor:pointer;display:block}
 .rv-report{display:block;margin:4px 0 0 auto}
+.rv-form{border-top:1px solid #8883;padding-top:14px;margin-top:18px}
