@@ -125,7 +125,7 @@ MENU_COLOURS.forEach(function (colour) {
             current.accent = colour.value;
             localStorage.setItem("mp_settings", JSON.stringify(current));
         } catch (error) {}
-        chooseMenuTheme("dark");
+        chooseMenuTheme(document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark");
     });
     menuSwatches.appendChild(swatch);
 });
@@ -147,7 +147,7 @@ function showThemeSide() {
     menuLightButton.setAttribute("aria-pressed", actual === "light" ? "true" : "false");
     menuDarkButton.setAttribute("aria-pressed", actual === "dark" ? "true" : "false");
 
-    menuColourRow.hidden = actual !== "dark";
+    menuColourRow.hidden = actual !== "dark" && actual !== "light";
     const accent = savedMenuAccent();
     menuSwatches.querySelectorAll(".swatch").forEach(function (swatch) {
         const on = swatch.dataset.accent === accent;
@@ -1882,7 +1882,7 @@ if (document.getElementById("reader-bar") && readerContent) {
                 button.setAttribute("aria-pressed", on ? "true" : "false");
             });
         });
-        const darkNow = document.documentElement.getAttribute("data-theme") === "dark";
+        const darkNow = document.documentElement.getAttribute("data-theme") !== "grey";
         panelBox.querySelectorAll(".swatch").forEach(function (swatch) {
             const on = darkNow && swatch.dataset.accent === getSettings().accent;
             swatch.classList.toggle("active", on);
@@ -1900,7 +1900,7 @@ if (document.getElementById("reader-bar") && readerContent) {
         if (swatch) {
             /* A colour theme is a Dark mode with a colour, so picking one switches to Dark */
             saveReaderSetting("accent", swatch.dataset.accent);
-            chooseMenuTheme("dark");
+            chooseMenuTheme(document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark");
             showChoices();
             return;
         }

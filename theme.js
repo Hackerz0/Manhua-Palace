@@ -27,9 +27,9 @@
         var actual = name === "system" ? (media && media.matches ? "dark" : "light") : name;
         var root = document.documentElement;
         root.setAttribute("data-theme", actual);
-        /* The colour themes (Ocean, Forest, Royal, Crimson, Sunset) only tint Dark mode */
+        /* The colour themes (Ocean, Forest, Royal, Crimson, Sunset) tint Dark and Light mode */
         var accent = savedAccent();
-        if (actual === "dark" && accent) {
+        if ((actual === "dark" || actual === "light") && accent) {
             root.setAttribute("data-accent", accent);
         } else {
             root.removeAttribute("data-accent");

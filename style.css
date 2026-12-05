@@ -1346,14 +1346,14 @@ header.header-hidden{
   --line:#A8794A; --field:#30220F; --title:#54391A; --bar:#201609;
   --accent-1:#FBBF24; --accent-2:#F97316;
 }
-:root[data-theme="dark"][data-accent] header,
-:root[data-theme="dark"][data-accent] footer,
-:root[data-theme="dark"][data-accent] #sidebar,
-:root[data-theme="dark"][data-accent] .header-popup{
+:root:is([data-theme="dark"],[data-theme="light"])[data-accent] header,
+:root:is([data-theme="dark"],[data-theme="light"])[data-accent] footer,
+:root:is([data-theme="dark"],[data-theme="light"])[data-accent] #sidebar,
+:root:is([data-theme="dark"],[data-theme="light"])[data-accent] .header-popup{
   background-color:var(--bar);
 }
-:root[data-theme="dark"][data-accent] #sidebar a,
-:root[data-theme="dark"][data-accent] .theme-side{
+:root:is([data-theme="dark"],[data-theme="light"])[data-accent] #sidebar a,
+:root:is([data-theme="dark"],[data-theme="light"])[data-accent] .theme-side{
   background-color:var(--btn);
 }
 
@@ -1830,18 +1830,18 @@ header.header-hidden{
 }
 
 /* ---------- Header buttons and side menu follow the colour themes and have clear borders ---------- */
-:root[data-theme="dark"][data-accent] #header_btn,
-:root[data-theme="dark"][data-accent] #search-btn,
-:root[data-theme="dark"][data-accent] #profile-btn,
-:root[data-theme="dark"][data-accent] #notification-btn{
+:root:is([data-theme="dark"],[data-theme="light"])[data-accent] #header_btn,
+:root:is([data-theme="dark"],[data-theme="light"])[data-accent] #search-btn,
+:root:is([data-theme="dark"],[data-theme="light"])[data-accent] #profile-btn,
+:root:is([data-theme="dark"],[data-theme="light"])[data-accent] #notification-btn{
   background-color:var(--btn);
   color:var(--btn-text);
   border:1px solid var(--line);
 }
-:root[data-theme="dark"][data-accent] #header_btn:hover,
-:root[data-theme="dark"][data-accent] #search-btn:hover,
-:root[data-theme="dark"][data-accent] #profile-btn:hover,
-:root[data-theme="dark"][data-accent] #notification-btn:hover{
+:root:is([data-theme="dark"],[data-theme="light"])[data-accent] #header_btn:hover,
+:root:is([data-theme="dark"],[data-theme="light"])[data-accent] #search-btn:hover,
+:root:is([data-theme="dark"],[data-theme="light"])[data-accent] #profile-btn:hover,
+:root:is([data-theme="dark"],[data-theme="light"])[data-accent] #notification-btn:hover{
   background-color:var(--btn-hover);
 }
 :root[data-theme="dark"] #sidebar{
@@ -1855,7 +1855,7 @@ header.header-hidden{
 :root[data-theme="dark"] .theme-side + .theme-side{
   border-left:1px solid var(--line, #6B6B6B);
 }
-:root[data-theme="dark"][data-accent] .theme-side.active{
+:root:is([data-theme="dark"],[data-theme="light"])[data-accent] .theme-side.active{
   color:#FFFFFF;
   background:linear-gradient(135deg, var(--accent-1), var(--accent-2));
 }
@@ -2832,6 +2832,32 @@ select.pf-input{
 :is([data-theme="dark"],[data-theme="light"]) .lib-bar{
   background-color:var(--field);
 }
-:root[data-theme="dark"][data-accent] .lib-fill{
+:root:is([data-theme="dark"],[data-theme="light"])[data-accent] .lib-fill{
   background:linear-gradient(90deg, var(--accent-1), var(--accent-2));
 }
+
+/* ---------- Colour themes for Light mode: white base, tinted boxes and outlines ---------- */
+:root[data-theme="light"][data-accent="blue"]{
+  --page:#F4F8FF; --text:#0B1B33; --panel:#FFFFFF; --card:#E4EEFF; --btn:#D3E3FF; --btn-hover:#BFD6FF; --btn-text:#0B1B33;
+  --line:#5B86C7; --field:#FFFFFF; --title:#D3E3FF; --bar:#EAF2FF; --accent-1:#2563EB; --accent-2:#0891B2;
+}
+:root[data-theme="light"][data-accent="green"]{
+  --page:#F3FBF6; --text:#0A2616; --panel:#FFFFFF; --card:#E0F5E8; --btn:#CBEED8; --btn-hover:#B4E5C8; --btn-text:#0A2616;
+  --line:#4C9A6C; --field:#FFFFFF; --title:#CBEED8; --bar:#E8F8EE; --accent-1:#16A34A; --accent-2:#0D9488;
+}
+:root[data-theme="light"][data-accent="purple"]{
+  --page:#F8F5FF; --text:#1C0F38; --panel:#FFFFFF; --card:#EBE2FF; --btn:#DDD0FF; --btn-hover:#CDBBFF; --btn-text:#1C0F38;
+  --line:#8265C9; --field:#FFFFFF; --title:#DDD0FF; --bar:#F0E9FF; --accent-1:#7C3AED; --accent-2:#DB2777;
+}
+:root[data-theme="light"][data-accent="red"]{
+  --page:#FFF5F6; --text:#2E0B10; --panel:#FFFFFF; --card:#FFE3E6; --btn:#FFD0D5; --btn-hover:#FFBBC2; --btn-text:#2E0B10;
+  --line:#C7585F; --field:#FFFFFF; --title:#FFD0D5; --bar:#FFE9EB; --accent-1:#E11D48; --accent-2:#EA580C;
+}
+:root[data-theme="light"][data-accent="orange"]{
+  --page:#FFFAF0; --text:#2B1A05; --panel:#FFFFFF; --card:#FFEFCC; --btn:#FFE3A8; --btn-hover:#FFD684; --btn-text:#2B1A05;
+  --line:#C58A3A; --field:#FFFFFF; --title:#FFE3A8; --bar:#FFF3D6; --accent-1:#D97706; --accent-2:#EA580C;
+}
+:root[data-theme="light"][data-accent] :is(.novel-card,.lib-card,.lib-cat,.details-title,.page-title,.rv-card,.rv-card-big,.pf-tab,header,footer,#sidebar a){
+  border:1px solid var(--line);
+}
+:root[data-theme="light"] .sidebar-colours-label{ color:var(--text); }
