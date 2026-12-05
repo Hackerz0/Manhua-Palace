@@ -640,6 +640,9 @@ function saveData(key, value) {
     } catch (error) {
         /* storage blocked: the site still works, it just cannot remember */
     }
+    if (key === "mp_library" && typeof scheduleLibraryPush === "function") {
+        scheduleLibraryPush();
+    }
 }
 
 function getLibrary() {
@@ -2067,6 +2070,8 @@ function clearSession() {
     try {
         localStorage.removeItem("mp_session");
         localStorage.removeItem("mp_user");
+        localStorage.removeItem("mp_library");
+        localStorage.removeItem("mp_lib_synced");
     } catch (error) {}
 }
 function currentSession() {
@@ -2152,3 +2157,84 @@ if (authForm) {
         }
     });
 }
+
+/* ---------- Library saved to your account ---------- */
+/* Talk to the database as the signed in user. Renews the session once if it was refused. */
+function sbUser(method, path, body, prefer) {
+    function send(token) {
+        const headers = { apikey: window.SUPABASE.key, Authorization: "Bearer " + token, "Content-Type": "application/json" };
+        if (prefer) { headers.Prefer = prefer; }
+        return fetch(window.SUPABASE.url + "/rest/v1/" + path, { method: method, headers: headers, body: body ? JSON.stringify(body) : undefined });
+    }
+    const session = currentSession();
+    if (!session) { return Promise.reject(new Error("Not signed in")); }
+    return send(session.access_token).then(function (response) {
+        if (response.status !== 401) { return response; }
+        return authRequest("token?grant_type=refresh_token", { refresh_token: session.refresh_token }).then(function (data) {
+            saveSession(data);
+            return send(data.access_token);
+        });
+    }).then(function (response) {
+        if (!response.ok) { throw new Error("Server answered " + response.status); }
+        return response.status === 204 ? null : response.json().catch(function () { return null; });
+    });
+}
+
+function setLibraryQuietly(list) {
+    try { localStorage.setItem("mp_library", JSON.stringify(list)); } catch (error) {}
+}
+
+let libraryPushTimer = null;
+function scheduleLibraryPush() {
+    if (!isSignedIn() || !window.SUPABASE) { return; }
+    clearTimeout(libraryPushTimer);
+    libraryPushTimer = setTimeout(pushLibrary, 400);
+}
+
+/* Make the account match this device after you add or remove a title */
+function pushLibrary() {
+    const local = getLibrary();
+    sbUser("GET", "library?select=title_id").then(function (rows) {
+        const server = (rows || []).map(function (row) { return row.title_id; });
+        const adds = local.filter(function (id) { return server.indexOf(id) === -1; });
+        const removes = server.filter(function (id) { return local.indexOf(id) === -1 && CATALOG[id]; });
+        const jobs = [];
+        if (adds.length) {
+            jobs.push(sbUser("POST", "library", adds.map(function (id) { return { title_id: id }; }), "resolution=ignore-duplicates,return=minimal"));
+        }
+        if (removes.length) {
+            jobs.push(sbUser("DELETE", "library?title_id=in.(" + removes.map(encodeURIComponent).join(",") + ")", null, "return=minimal"));
+        }
+        return Promise.all(jobs);
+    }).catch(function () {
+        showToast("Could not save your library to your account. It is kept on this device.");
+    });
+}
+
+/* On every page: bring the account library to this device */
+(function () {
+    if (!isSignedIn() || !window.SUPABASE) { return; }
+    const user = currentSession().user;
+    sbUser("GET", "library?select=title_id").then(function (rows) {
+        const server = (rows || []).map(function (row) { return row.title_id; }).filter(function (id) { return CATALOG[id]; });
+        const local = getLibrary();
+        let wanted;
+        if (loadData("mp_lib_synced", "") !== user.id) {
+            /* first time on this device after signing in: keep both lists */
+            wanted = server.slice();
+            local.forEach(function (id) { if (wanted.indexOf(id) === -1) { wanted.push(id); } });
+            saveData("mp_lib_synced", user.id);
+            const adds = wanted.filter(function (id) { return server.indexOf(id) === -1; });
+            if (adds.length) {
+                sbUser("POST", "library", adds.map(function (id) { return { title_id: id }; }), "resolution=ignore-duplicates,return=minimal").catch(function () {});
+            }
+        } else {
+            wanted = server;
+        }
+        const same = wanted.length === local.length && wanted.every(function (id) { return local.indexOf(id) !== -1; });
+        if (!same) {
+            setLibraryQuietly(wanted);
+            window.location.reload();
+        }
+    }).catch(function () {});
+})();
