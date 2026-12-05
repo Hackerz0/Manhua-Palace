@@ -2275,8 +2275,8 @@ const creatorForm = document.getElementById("cr-form");
 if (creatorForm) {
     const MIN_PAGES = 10;
     const MAX_PAGES = 80;
-    const MAX_PAGE_BYTES = 2 * 1024 * 1024;
-    const MAX_COVER_BYTES = 1024 * 1024;
+    const MAX_PAGE_BYTES = 10 * 1024 * 1024; /* before we shrink it */
+    const MAX_COVER_BYTES = 10 * 1024 * 1024;
     const OK_TYPES = ["image/webp", "image/jpeg", "image/png"];
     const GENRES = ["Action", "Adventure", "Comedy", "Drama", "Fantasy", "Full Color", "Historical", "Horror", "Isekai", "Martial Arts", "Mystery", "Psychological", "Romance", "School Life", "Sci-Fi", "Slice of Life", "Sports", "Supernatural", "Tragedy", "Wuxia", "Xianxia", "Xuanhuan"];
     const chosen = new Set();
@@ -2315,12 +2315,12 @@ if (creatorForm) {
         if (val("cr-summary").length < 20) { list.push("Write a summary of at least 20 letters."); }
         const cover = document.getElementById("cr-cover").files;
         if (cover.length !== 1) { list.push("Add one cover image."); }
-        else if (badFiles(cover, MAX_COVER_BYTES).length) { list.push("The cover must be WebP, JPG or PNG, up to 1 MB."); }
+        else if (badFiles(cover, MAX_COVER_BYTES).length) { list.push("The cover must be WebP, JPG or PNG, up to 10 MB."); }
         const pages = document.getElementById("cr-pages").files;
         document.getElementById("cr-page-count").textContent = pages.length + (pages.length === 1 ? " page" : " pages") + " added";
         if (pages.length < MIN_PAGES) { list.push("Chapter 1 needs at least " + MIN_PAGES + " pages (you added " + pages.length + ")."); }
         else if (pages.length > MAX_PAGES) { list.push("A chapter can have at most " + MAX_PAGES + " pages."); }
-        else if (badFiles(pages, MAX_PAGE_BYTES).length) { list.push("Every page must be WebP, JPG or PNG, up to 2 MB."); }
+        else if (badFiles(pages, MAX_PAGE_BYTES).length) { list.push("Every page must be WebP, JPG or PNG, up to 10 MB."); }
         if (!document.getElementById("cr-rights").checked) { list.push("Confirm that you own this work or have permission."); }
         problems.textContent = "";
         list.forEach(function (text) {
@@ -2350,7 +2350,9 @@ if (creatorForm) {
         submit.disabled = true;
         const progress = function (done, total) { submit.textContent = "Uploading " + done + " of " + total + "..."; };
         const total = pages.length + 1;
-        uploadToStorage(uid + "/" + slug + "/cover" + fileExt(cover), cover).then(function (coverUrl) {
+        shrinkImage(cover, 700, 1024 * 1024).then(function (small) {
+            return uploadToStorage(uid + "/" + slug + "/cover" + fileExt(small), small);
+        }).then(function (coverUrl) {
             progress(1, total);
             return uploadPages(uid + "/" + slug + "/ch-1", pages, function (n) { progress(n + 1, total); }).then(function (urls) {
                 return sbUser("POST", "titles", {
@@ -2385,6 +2387,47 @@ if (creatorForm) {
 
 /* ---------- Creator uploads: storage helpers and "My uploads" ---------- */
 function fileExt(file) { return file.type === "image/webp" ? ".webp" : (file.type === "image/png" ? ".png" : ".jpg"); }
+/* Shrink a picture in the browser before uploading: at most maxWidth wide, saved as WebP, under maxBytes. */
+function shrinkImage(file, maxWidth, maxBytes) {
+    return new Promise(function (resolve, reject) {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = function () {
+            URL.revokeObjectURL(url);
+            const scale = Math.min(1, maxWidth / img.naturalWidth);
+            const w = Math.max(1, Math.round(img.naturalWidth * scale));
+            const h = Math.max(1, Math.round(img.naturalHeight * scale));
+            if (h > 16000) { /* too tall for the browser to redraw safely */
+                if (file.size <= maxBytes) { resolve(file); } else { reject(new Error(file.name + " is too tall and too big. Cut it into smaller pages.")); }
+                return;
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+            const qualities = [0.82, 0.7, 0.58, 0.46];
+            function attempt(i) {
+                canvas.toBlob(function (blob) {
+                    if (blob && blob.type === "image/webp" && (blob.size <= maxBytes || i === qualities.length - 1)) {
+                        if (blob.size > maxBytes) { reject(new Error(file.name + " is still too big after shrinking.")); return; }
+                        if (file.type === "image/webp" && file.size <= blob.size && file.size <= maxBytes) { resolve(file); return; }
+                        resolve(new File([blob], file.name.replace(/\.[^.]+$/, "") + ".webp", { type: "image/webp" }));
+                    } else if (!blob || blob.type !== "image/webp") {
+                        if (file.size <= maxBytes) { resolve(file); } else { reject(new Error("This browser cannot shrink " + file.name + ".")); }
+                    } else {
+                        attempt(i + 1);
+                    }
+                }, "image/webp", qualities[i]);
+            }
+            attempt(0);
+        };
+        img.onerror = function () {
+            URL.revokeObjectURL(url);
+            if (file.size <= maxBytes) { resolve(file); } else { reject(new Error("Could not read " + file.name + ".")); }
+        };
+        img.src = url;
+    });
+}
 function sortedFiles(list) {
     return Array.from(list).sort(function (a, b) { return a.name.localeCompare(b.name, undefined, { numeric: true }); });
 }
@@ -2406,8 +2449,10 @@ function uploadPages(folder, files, onEach) {
     let chain = Promise.resolve();
     files.forEach(function (file, index) {
         chain = chain.then(function () {
-            const name = String(index + 1).padStart(3, "0") + fileExt(file);
-            return uploadToStorage(folder + "/" + name, file).then(function (url) { urls.push(url); onEach(index + 1); });
+            return shrinkImage(file, 1000, 2 * 1024 * 1024).then(function (small) {
+                const name = String(index + 1).padStart(3, "0") + fileExt(small);
+                return uploadToStorage(folder + "/" + name, small);
+            }).then(function (url) { urls.push(url); onEach(index + 1); });
         });
     });
     return chain.then(function () { return urls; });
@@ -2447,12 +2492,12 @@ function loadMyUploads() {
             msg.className = "note";
             picker.addEventListener("change", function () {
                 const files = Array.from(picker.files);
-                const bad = files.filter(function (f) { return ["image/webp", "image/jpeg", "image/png"].indexOf(f.type) === -1 || f.size > 2 * 1024 * 1024; });
+                const bad = files.filter(function (f) { return ["image/webp", "image/jpeg", "image/png"].indexOf(f.type) === -1 || f.size > 10 * 1024 * 1024; });
                 msg.textContent = files.length + " pages added";
                 go.disabled = !(files.length >= 10 && files.length <= 80 && !bad.length);
                 if (files.length && files.length < 10) { msg.textContent += ". At least 10 pages are needed."; }
                 if (files.length > 80) { msg.textContent += ". At most 80 pages."; }
-                if (bad.length) { msg.textContent += ". Pages must be WebP, JPG or PNG, up to 2 MB."; }
+                if (bad.length) { msg.textContent += ". Pages must be WebP, JPG or PNG, up to 10 MB."; }
             });
             go.addEventListener("click", function () {
                 const files = sortedFiles(picker.files);
