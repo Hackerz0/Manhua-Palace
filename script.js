@@ -2571,30 +2571,38 @@ if (document.getElementById("rv-stats") && ACTIVE_TITLE) {
         const text = document.getElementById("rv-text");
         const send = document.getElementById("rv-send");
         const note = document.getElementById("rv-note");
-        let mode = "plain";
+        let mode = "all";
         let picked = 0;
         let rows = [];
 
         function localAll() { return loadData("mp_reviews", {}); }
         function mine() { return localAll()[id] || null; }
 
+        function starText(n) { return "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n); }
+
         function draw() {
-            const list = rows.filter(function (r) { return mode === "comment" ? !!r.body : !r.body; });
+            const list = rows.filter(function (r) { return mode === "comment" ? !!r.body : true; });
             const counts = [0, 0, 0, 0, 0, 0];
-            list.forEach(function (r) { counts[r.rating] += 1; });
+            let sum = 0;
+            list.forEach(function (r) { counts[r.rating] += 1; sum += r.rating; });
             box.textContent = "";
-            box.appendChild(textEl("p", "rv-total", list.length + (list.length === 1 ? " rating" : " ratings") + (mode === "comment" ? " with a comment" : " without a comment")));
+            const avg = list.length ? Math.round(sum / list.length) : 0;
+            box.appendChild(textEl("p", "rv-total", (list.length ? (sum / list.length).toFixed(1) + " " : "") + starText(avg) + "  (" + list.length + (list.length === 1 ? " rating" : " ratings") + ")"));
             for (let s = 5; s >= 1; s -= 1) {
                 const row = textEl("div", "rv-row", "");
-                row.appendChild(textEl("span", "", s + " ★"));
-                const bar = textEl("span", "rv-bar", "");
-                const fill = document.createElement("i");
-                fill.style.width = (list.length ? Math.round(counts[s] * 100 / list.length) : 0) + "%";
-                bar.appendChild(fill);
-                row.appendChild(bar);
+                row.appendChild(textEl("span", "rv-stars-fixed", starText(s)));
                 row.appendChild(textEl("b", "", String(counts[s])));
                 box.appendChild(row);
             }
+            const out = document.getElementById("rv-list");
+            out.textContent = "";
+            if (!list.length) { out.appendChild(textEl("p", "d-empty", mode === "comment" ? "No comments yet." : "No ratings yet.")); }
+            list.forEach(function (r) {
+                const card = textEl("div", "rv-card", "");
+                card.appendChild(textEl("div", "rv-card-stars", starText(r.rating)));
+                if (r.body) { card.appendChild(textEl("p", "rv-card-body", r.body)); }
+                out.appendChild(card);
+            });
         }
 
         function drawStars() {
