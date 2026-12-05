@@ -2540,3 +2540,33 @@ a.rp-tile{
 select.pf-input{
   background-color:inherit;
 }
+
+.pf-switch{
+  display:flex;
+  gap:4px;
+  margin-bottom:6px;
+  padding:4px;
+  border:1px solid gray;
+  border-radius:10px;
+}
+.pf-switch-btn{
+  flex:1;
+  padding:9px;
+  font-size:15px;
+  font-weight:600;
+  font-family:inherit;
+  color:inherit;
+  background:none;
+  border:0;
+  border-radius:7px;
+  opacity:0.7;
+  cursor:pointer;
+}
+.pf-switch-btn.active{
+  opacity:1;
+  background-color:rgba(128,128,128,0.3);
+}
+#auth-msg{
+  min-height:1.2em;
+  margin:4px 0 8px;
+}

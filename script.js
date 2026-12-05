@@ -1043,6 +1043,13 @@ if (profileButton) {
         link.appendChild(label);
         profilePopup.appendChild(link);
     });
+    const authLink = document.createElement("a");
+    authLink.className = "popup-link";
+    authLink.href = "profile.html#settings";
+    const authLabel = document.createElement("span");
+    authLabel.textContent = isSignedIn() ? "Account and log out" : "Log in or sign up";
+    authLink.appendChild(authLabel);
+    profilePopup.appendChild(authLink);
     makePopup(profileButton, profilePopup);
 }
 
@@ -1059,7 +1066,7 @@ function getStats() {
 
 /* Levels. Level 0 is a guest (not signed in). Signing in starts you at level 1. */
 function isSignedIn() {
-    return !!loadData("mp_user", null);
+    return !!loadData("mp_user", null) && !!loadData("mp_session", null);
 }
 function levelFloors() {
     return [0, 0, 100, 500, 1500, 3000];
@@ -2023,4 +2030,125 @@ if (creatorForm) {
         }
     });
     check();
+}
+
+/* ---------- Sign up, log in and log out (Supabase Auth) ---------- */
+function authRequest(path, body, token) {
+    return fetch(window.SUPABASE.url + "/auth/v1/" + path, {
+        method: "POST",
+        headers: {
+            apikey: window.SUPABASE.key,
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + (token || window.SUPABASE.key)
+        },
+        body: JSON.stringify(body || {})
+    }).then(function (response) {
+        return response.json().catch(function () { return {}; }).then(function (data) {
+            if (!response.ok) {
+                const text = data.msg || data.error_description || data.message || "Something went wrong.";
+                throw new Error(text);
+            }
+            return data;
+        });
+    });
+}
+function saveSession(data) {
+    const now = Math.floor(Date.now() / 1000);
+    const user = { id: data.user.id, email: data.user.email };
+    saveData("mp_session", {
+        access_token: data.access_token,
+        refresh_token: data.refresh_token,
+        expires_at: data.expires_at || now + (data.expires_in || 3600),
+        user: user
+    });
+    saveData("mp_user", user);
+}
+function clearSession() {
+    try {
+        localStorage.removeItem("mp_session");
+        localStorage.removeItem("mp_user");
+    } catch (error) {}
+}
+function currentSession() {
+    return loadData("mp_session", null);
+}
+/* Keep the session fresh: renew it shortly before it ends, and log out if it cannot be renewed */
+(function () {
+    const session = currentSession();
+    if (!session || !window.SUPABASE) { return; }
+    if (session.expires_at - Math.floor(Date.now() / 1000) > 120) { return; }
+    authRequest("token?grant_type=refresh_token", { refresh_token: session.refresh_token }).then(saveSession, function (error) {
+        if (!/network|fetch|failed/i.test(error.message)) { clearSession(); }
+    });
+})();
+
+const authForm = document.getElementById("auth-form");
+if (authForm) {
+    let mode = "login";
+    const authOut = document.getElementById("auth-out");
+    const authIn = document.getElementById("auth-in");
+    const authMsg = document.getElementById("auth-msg");
+    const authSubmit = document.getElementById("auth-submit");
+    const passwordBox = document.getElementById("auth-password");
+
+    if (isSignedIn()) {
+        authOut.hidden = true;
+        authIn.hidden = false;
+        document.getElementById("auth-who").textContent = currentSession().user.email;
+        const emailLine = document.getElementById("pf-email");
+        if (emailLine) { emailLine.textContent = currentSession().user.email; }
+    }
+
+    document.querySelectorAll(".pf-switch-btn").forEach(function (button) {
+        button.addEventListener("click", function () {
+            mode = button.dataset.mode;
+            document.querySelectorAll(".pf-switch-btn").forEach(function (other) { other.classList.toggle("active", other === button); });
+            authSubmit.textContent = mode === "login" ? "Log in" : "Create account";
+            passwordBox.autocomplete = mode === "login" ? "current-password" : "new-password";
+            authMsg.textContent = "";
+        });
+    });
+
+    authForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        const email = document.getElementById("auth-email").value.trim();
+        const password = passwordBox.value;
+        if (!/^\S+@\S+\.\S+$/.test(email)) { authMsg.textContent = "Type a real email address."; return; }
+        if (password.length < 6) { authMsg.textContent = "The password needs at least 6 letters."; return; }
+        authSubmit.disabled = true;
+        authMsg.textContent = "Please wait...";
+        const request = mode === "login"
+            ? authRequest("token?grant_type=password", { email: email, password: password })
+            : authRequest("signup", { email: email, password: password });
+        request.then(function (data) {
+            if (data.access_token && data.user) {
+                saveSession(data);
+                const profile = loadData("mp_profile", {});
+                if (!profile.name) {
+                    profile.name = email.split("@")[0].slice(0, 24);
+                    saveData("mp_profile", profile);
+                }
+                window.location.reload();
+            } else {
+                authMsg.textContent = "Account made. Check your email to confirm it, then log in.";
+                authSubmit.disabled = false;
+            }
+        }, function (error) {
+            authMsg.textContent = error.message;
+            authSubmit.disabled = false;
+        });
+    });
+
+    document.getElementById("auth-logout").addEventListener("click", function () {
+        const session = currentSession();
+        const done = function () {
+            clearSession();
+            window.location.reload();
+        };
+        if (session) {
+            authRequest("logout", {}, session.access_token).then(done, done);
+        } else {
+            done();
+        }
+    });
 }
