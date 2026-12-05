@@ -2871,3 +2871,22 @@ select.pf-input{
   color:var(--text);
 }
 :root[data-theme="light"][data-accent] #sidebar a svg{ stroke:var(--text); }
+/* Light mode without a colour: selected items are dark, not blue */
+:root[data-theme="light"]:not([data-accent]) .lib-cat.active{
+  color:#141414;
+  border-color:#141414;
+  background-color:#E0E0E0;
+}
+:root[data-theme="light"]:not([data-accent]) #sidebar a.sidebar-link.current{
+  box-shadow:inset 4px 0 0 #141414;
+  font-weight:700;
+}
+:root[data-theme="light"]:not([data-accent]) :is(.rv-sw.active,.rv-pill.active,.rv-send){
+  background-color:#141414;
+  border-color:#141414;
+  color:#FFFFFF;
+}
+:root[data-theme="light"]:not([data-accent]) .pf-tab.active,
+:root[data-theme="light"]:not([data-accent]) .d-tab.active{
+  color:#141414;
+}
