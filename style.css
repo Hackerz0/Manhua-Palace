@@ -2684,10 +2684,22 @@ select.pf-input{
   border-color:var(--line);
 }
 :is([data-theme="dark"],[data-theme="light"]) .lib-card{
-  background-color:var(--panel);
+  background-color:var(--card);
+}
+:is([data-theme="dark"],[data-theme="light"]) .lib-cat{
+  background-color:var(--card);
+}
+:is([data-theme="dark"],[data-theme="light"]) .lib-cat.active{
+  border-color:var(--accent-1,#3b82f6);
+  color:var(--accent-1,#3b82f6);
+}
+:is([data-theme="dark"],[data-theme="light"]) .lib-go,
+:is([data-theme="dark"],[data-theme="light"]) .lib-select{
+  background-color:var(--btn);
+  color:var(--btn-text,var(--text));
 }
 :is([data-theme="dark"],[data-theme="light"]) .lib-select option{
-  background-color:var(--panel);
+  background-color:var(--card);
   color:var(--text);
 }
 
