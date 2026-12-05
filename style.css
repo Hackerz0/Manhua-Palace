@@ -2789,3 +2789,25 @@ select.pf-input{
 .rv-card-head{display:flex;align-items:center;gap:8px}
 .rv-card-name{font-weight:600}
 .rv-report{margin-left:auto;background:none;border:0;color:inherit;opacity:.6;font:inherit;font-size:12px;cursor:pointer;text-decoration:underline}
+
+.rv-card-big{border:1px solid #8883;border-radius:14px;padding:16px;margin-bottom:12px}
+.rv-label{font-size:12px;letter-spacing:.15em;opacity:.65;margin:0 0 10px}
+.rv-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.rv-two>div+div{border-left:1px solid #8883;padding-left:12px}
+.rv-sub{margin:0;font-size:14px}
+.rv-avg{margin:2px 0}.rv-avg b{font-size:36px}.rv-avg span{opacity:.6}
+.rv-meta{margin:0;font-size:13px}.rv-gold{color:#eab308;letter-spacing:1px}
+.rv-lvl{min-width:34px}
+.rv-pct{min-width:36px;text-align:right;font-weight:600}.rv-cnt{min-width:20px;opacity:.6;font-size:13px}
+.rv-bar{position:relative}
+.rv-bar i{position:absolute;left:0;top:0;bottom:0;height:auto}
+.rv-bar-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px}
+.rv-h{margin:0;margin-right:auto;font-size:18px}
+.rv-pill{border:1px solid #8885;background:transparent;color:inherit;border-radius:8px;padding:6px 10px;font:inherit;font-size:14px;cursor:pointer}
+.rv-pill.active{background:#3b82f6;border-color:#3b82f6;color:#fff}
+.rv-seg{display:inline-flex;border:1px solid #8885;border-radius:8px;overflow:hidden}
+.rv-seg .rv-sw{border:0;border-radius:0;padding:6px 10px;font-size:14px}
+.rv-card-date{margin-left:auto;font-size:13px;opacity:.65}
+.rv-card-body.clamp{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.rv-more{background:none;border:0;color:inherit;opacity:.7;font:inherit;font-size:13px;padding:4px 0;cursor:pointer;display:block}
+.rv-report{display:block;margin:4px 0 0 auto}

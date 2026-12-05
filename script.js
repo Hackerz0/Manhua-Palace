@@ -2571,7 +2571,8 @@ if (document.getElementById("rv-stats") && ACTIVE_TITLE) {
         const text = document.getElementById("rv-text");
         const send = document.getElementById("rv-send");
         const note = document.getElementById("rv-note");
-        let mode = "all";
+        let onlyComments = false;
+        let sortBy = "best";
         let picked = 0;
         let rows = [];
 
@@ -2592,32 +2593,72 @@ if (document.getElementById("rv-stats") && ACTIVE_TITLE) {
 
         function starText(n) { return "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n); }
 
+        function summary(list, idAvg, idStars, idN) {
+            let t = 0;
+            list.forEach(function (r) { t += r.rating; });
+            const avg = list.length ? t / list.length : 0;
+            document.getElementById(idAvg).textContent = avg.toFixed(1);
+            document.getElementById(idStars).textContent = starText(Math.round(avg));
+            document.getElementById(idN).textContent = list.length + (list.length === 1 ? " rating" : " ratings");
+        }
+
+        const BAR_COLOURS = { 5: "#22c55e", 4: "#84cc16", 3: "#eab308", 2: "#f97316", 1: "#ef4444" };
+
         function draw() {
-            const list = rows.filter(function (r) { return mode === "comment" ? !!r.body : true; }).sort(function (a, b) {
-                if (!!a.mine !== !!b.mine) { return a.mine ? -1 : 1; }
-                return (b.ts || 0) - (a.ts || 0);
-            });
-            const counts = [0, 0, 0, 0, 0, 0];
-            let sum = 0;
-            list.forEach(function (r) { counts[r.rating] += 1; sum += r.rating; });
+            const withComment = rows.filter(function (r) { return !!r.body; });
+            summary(rows, "rv-avg-all", "rv-st-all", "rv-n-all");
+            summary(withComment, "rv-avg-com", "rv-st-com", "rv-n-com");
             box.textContent = "";
-            const avg = list.length ? Math.round(sum / list.length) : 0;
-            box.appendChild(textEl("p", "rv-total", (list.length ? (sum / list.length).toFixed(1) + " " : "") + starText(avg) + "  (" + list.length + (list.length === 1 ? " rating" : " ratings") + ")"));
             for (let s = 5; s >= 1; s -= 1) {
+                const all = rows.filter(function (r) { return r.rating === s; }).length;
+                const com = withComment.filter(function (r) { return r.rating === s; }).length;
+                const pct = rows.length ? Math.round(all * 100 / rows.length) : 0;
                 const row = textEl("div", "rv-row", "");
-                row.appendChild(textEl("span", "rv-stars-fixed", starText(s)));
-                row.appendChild(textEl("b", "", String(counts[s])));
+                row.appendChild(textEl("span", "rv-lvl", s + " ★"));
+                const bar = textEl("span", "rv-bar", "");
+                const light = document.createElement("i");
+                light.style.width = (rows.length ? all * 100 / rows.length : 0) + "%";
+                light.style.background = BAR_COLOURS[s];
+                light.style.opacity = "0.35";
+                const dark = document.createElement("i");
+                dark.style.width = (rows.length ? com * 100 / rows.length : 0) + "%";
+                dark.style.background = BAR_COLOURS[s];
+                bar.appendChild(light);
+                bar.appendChild(dark);
+                row.appendChild(bar);
+                row.appendChild(textEl("span", "rv-pct", pct + "%"));
+                row.appendChild(textEl("span", "rv-cnt", String(all)));
                 box.appendChild(row);
             }
             showAverage();
+            const list = rows.filter(function (r) { return onlyComments ? !!r.body : true; }).sort(function (a, b) {
+                if (!!a.mine !== !!b.mine) { return a.mine ? -1 : 1; }
+                if (sortBy === "best" && a.rating !== b.rating) { return b.rating - a.rating; }
+                return (b.ts || 0) - (a.ts || 0);
+            });
             const out = document.getElementById("rv-list");
             out.textContent = "";
-            if (!list.length) { out.appendChild(textEl("p", "d-empty", mode === "comment" ? "No comments yet." : "No ratings yet.")); }
+            if (!list.length) { out.appendChild(textEl("p", "d-empty", onlyComments ? "No comments yet." : "No ratings yet.")); }
             list.forEach(function (r) {
                 const card = textEl("div", "rv-card", "");
                 const head = textEl("div", "rv-card-head", "");
                 head.appendChild(textEl("span", "rv-card-name", r.mine ? "You" : (r.name || "Reader")));
-                head.appendChild(textEl("span", "rv-card-stars", starText(r.rating)));
+                if (r.ts) { head.appendChild(textEl("span", "rv-card-date", new Date(r.ts).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }))); }
+                card.appendChild(head);
+                card.appendChild(textEl("div", "rv-card-stars", starText(r.rating)));
+                if (r.body) {
+                    const body = textEl("p", "rv-card-body clamp", r.body);
+                    card.appendChild(body);
+                    if (r.body.length > 160) {
+                        const more = textEl("button", "rv-more", "Show more");
+                        more.type = "button";
+                        more.addEventListener("click", function () {
+                            const open = body.classList.toggle("clamp");
+                            more.textContent = open ? "Show more" : "Show less";
+                        });
+                        card.appendChild(more);
+                    }
+                }
                 if (!r.mine) {
                     const rep = textEl("button", "rv-report", "Report");
                     rep.type = "button";
@@ -2631,10 +2672,8 @@ if (document.getElementById("rv-stats") && ACTIVE_TITLE) {
                             body: JSON.stringify({ title_id: id, reason: "Bad review or comment", note: ("user " + (r.uid || "?") + ": " + (r.body || "")).slice(0, 300) })
                         }).catch(function () {});
                     });
-                    head.appendChild(rep);
+                    card.appendChild(rep);
                 }
-                card.appendChild(head);
-                if (r.body) { card.appendChild(textEl("p", "rv-card-body", r.body)); }
                 out.appendChild(card);
             });
         }
@@ -2699,9 +2738,14 @@ if (document.getElementById("rv-stats") && ACTIVE_TITLE) {
             }
         });
 
+        document.getElementById("rv-only").addEventListener("click", function () {
+            onlyComments = !onlyComments;
+            this.classList.toggle("active", onlyComments);
+            draw();
+        });
         document.querySelectorAll(".rv-sw").forEach(function (btn) {
             btn.addEventListener("click", function () {
-                mode = btn.dataset.rv;
+                sortBy = btn.dataset.sort;
                 document.querySelectorAll(".rv-sw").forEach(function (b) { b.classList.toggle("active", b === btn); });
                 draw();
             });
