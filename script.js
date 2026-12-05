@@ -213,6 +213,15 @@ function textEl(tag, className, text) {
 function detailsHref(item) {
     return item.chapters.length ? "details.html?title=" + item.id : "#";
 }
+/* Wrap a cover or name in a link to the details page (only when the series has chapters) */
+function linkToDetails(el, item) {
+    if (!item.chapters.length) { return el; }
+    const a = document.createElement("a");
+    a.href = detailsHref(item);
+    a.className = "cover-link";
+    a.appendChild(el);
+    return a;
+}
 
 document.querySelectorAll("[data-home]").forEach(function (box) {
     const all = (window.TITLES || []).slice();
@@ -235,7 +244,7 @@ document.querySelectorAll("[data-home]").forEach(function (box) {
             image.src = item.cover;
             image.className = "home-img";
             image.alt = "";
-            card.appendChild(image);
+            card.appendChild(linkToDetails(image, item));
         } else {
             card.appendChild(textEl("div", "cover-placeholder", "No Cover"));
         }
@@ -282,14 +291,15 @@ if (filterListBox) {
         const first = item.chapters[0];
         const rating = item.rating ? Number(item.rating).toFixed(1) + " ★" + (item.reviews ? " (" + item.reviews + ")" : "") : "N/A";
         card.innerHTML = '<h2 class="novel-title"></h2><hr><div class="novel-top"></div><div class="main-bottom"><div class="genres"></div><p><b>Description:</b> <span class="desc"></span></p></div>';
-        card.querySelector(".novel-title").textContent = item.name;
+        const titleEl = card.querySelector(".novel-title");
+        titleEl.appendChild(linkToDetails(document.createTextNode(item.name), item));
         const top = card.querySelector(".novel-top");
         if (item.cover) {
             const image = document.createElement("img");
             image.className = "img-placeholder";
             image.src = item.cover;
             image.alt = "Cover";
-            top.appendChild(image);
+            top.appendChild(linkToDetails(image, item));
         } else {
             top.appendChild(textEl("div", "cover-box", "No Cover"));
         }

@@ -2938,3 +2938,5 @@ a.rv-card-name{color:inherit;text-decoration:underline}
   border:2px solid var(--accent-1, var(--text));
   padding:7px 11px;
 }
+
+a.cover-link{color:inherit;text-decoration:none;display:contents}
