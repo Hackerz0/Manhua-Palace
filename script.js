@@ -678,18 +678,11 @@ if (libraryButton) {
 
     function updateLibraryButton() {
         const saved = getLibrary().includes(bookId);
-        libraryButton.textContent = saved ? "Remove from Library" : "Add to Library";
+        libraryButton.textContent = saved ? "In Library: " + categoryName(bookId) : "Add to Library";
     }
 
     libraryButton.addEventListener("click", function () {
-        let library = getLibrary();
-        if (library.includes(bookId)) {
-            library = library.filter(function (id) { return id !== bookId; });
-        } else {
-            library.push(bookId);
-        }
-        saveData("mp_library", library);
-        updateLibraryButton();
+        openLibrarySheet(bookId, updateLibraryButton);
     });
 
     updateLibraryButton();
@@ -1753,20 +1746,12 @@ if (readerBar) {
     const panelLibraryButton = document.getElementById("rp-library");
     function updatePanelLibraryButton() {
         const saved = getLibrary().includes(panelLibraryButton.dataset.id);
-        panelLibraryButton.textContent = saved ? "\u2713 In Library" : "+ Add to Library";
-        panelLibraryButton.title = saved ? "Remove from Library" : "Add to Library";
+        panelLibraryButton.textContent = saved ? "\u2713 " + categoryName(panelLibraryButton.dataset.id) : "+ Add to Library";
+        panelLibraryButton.title = saved ? "Change or remove" : "Add to Library";
         panelLibraryButton.classList.toggle("saved", saved);
     }
     panelLibraryButton.addEventListener("click", function () {
-        const id = panelLibraryButton.dataset.id;
-        let library = getLibrary();
-        if (library.includes(id)) {
-            library = library.filter(function (other) { return other !== id; });
-        } else {
-            library.push(id);
-        }
-        saveData("mp_library", library);
-        updatePanelLibraryButton();
+        openLibrarySheet(panelLibraryButton.dataset.id, updatePanelLibraryButton);
     });
     updatePanelLibraryButton();
 
@@ -2482,3 +2467,74 @@ function pushLibrary() {
         }
     }).catch(function () {});
 })();
+
+/* ---------- Add to Library: a list slides up to choose where to save ---------- */
+function categoryName(id) {
+    const meta = getMeta()[id] || "reading";
+    const all = BASE_CATS.concat(getFolders().map(function (f) { return [f.id, f.name]; }));
+    const found = all.find(function (c) { return c[0] === meta; });
+    return found ? found[1] : "Reading";
+}
+
+function openLibrarySheet(id, done) {
+    if (document.getElementById("lib-sheet")) { return; }
+    const inLibrary = getLibrary().includes(id);
+    const current = getMeta()[id] || "reading";
+    const overlay = document.createElement("div");
+    overlay.id = "lib-sheet";
+    overlay.className = "lib-sheet-overlay";
+    const panel = document.createElement("div");
+    panel.className = "lib-sheet";
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-label", "Save to");
+    panel.appendChild(textEl("div", "lib-sheet-title", "Save to"));
+
+    function close() {
+        panel.classList.remove("open");
+        overlay.classList.remove("open");
+        setTimeout(function () { overlay.remove(); }, 250);
+        document.removeEventListener("keydown", onKey);
+    }
+    function onKey(event) { if (event.key === "Escape") { close(); } }
+    document.addEventListener("keydown", onKey);
+
+    const choices = BASE_CATS.filter(function (c) { return c[0] !== "all" && c[0] !== "trash"; }).concat(getFolders().map(function (f) { return [f.id, f.name]; }));
+    choices.forEach(function (c) {
+        const row = document.createElement("button");
+        row.type = "button";
+        row.className = "lib-sheet-row" + (inLibrary && current === c[0] ? " on" : "");
+        row.textContent = (inLibrary && current === c[0] ? "✓ " : "") + c[1];
+        row.addEventListener("click", function () {
+            const meta = getMeta();
+            meta[id] = c[0];
+            saveData("mp_lib_meta", meta);
+            if (!inLibrary) { saveData("mp_library", getLibrary().concat([id])); }
+            showToast("Saved to " + c[1] + ".");
+            close();
+            if (done) { done(); }
+        });
+        panel.appendChild(row);
+    });
+
+    if (inLibrary) {
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "lib-sheet-row lib-sheet-remove";
+        remove.textContent = "Remove from library";
+        remove.addEventListener("click", function () {
+            saveData("mp_library", getLibrary().filter(function (other) { return other !== id; }));
+            showToast("Removed from your library.");
+            close();
+            if (done) { done(); }
+        });
+        panel.appendChild(remove);
+    }
+
+    overlay.addEventListener("click", function (event) { if (event.target === overlay) { close(); } });
+    overlay.appendChild(panel);
+    document.body.appendChild(overlay);
+    requestAnimationFrame(function () {
+        overlay.classList.add("open");
+        panel.classList.add("open");
+    });
+}
