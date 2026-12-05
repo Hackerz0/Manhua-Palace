@@ -2560,3 +2560,125 @@ function openLibrarySheet(id, done) {
         panel.classList.add("open");
     });
 }
+
+/* ---------- Reviews: star stats (rating only / with comment) and rating form ---------- */
+if (document.getElementById("rv-stats") && ACTIVE_TITLE) {
+    (function () {
+        const id = ACTIVE_TITLE.id;
+        const box = document.getElementById("rv-stats");
+        const form = document.getElementById("rv-form");
+        const starsBox = document.getElementById("rv-stars");
+        const text = document.getElementById("rv-text");
+        const send = document.getElementById("rv-send");
+        const note = document.getElementById("rv-note");
+        let mode = "plain";
+        let picked = 0;
+        let rows = [];
+
+        function localAll() { return loadData("mp_reviews", {}); }
+        function mine() { return localAll()[id] || null; }
+
+        function draw() {
+            const list = rows.filter(function (r) { return mode === "comment" ? !!r.body : !r.body; });
+            const counts = [0, 0, 0, 0, 0, 0];
+            list.forEach(function (r) { counts[r.rating] += 1; });
+            box.textContent = "";
+            box.appendChild(textEl("p", "rv-total", list.length + (list.length === 1 ? " rating" : " ratings") + (mode === "comment" ? " with a comment" : " without a comment")));
+            for (let s = 5; s >= 1; s -= 1) {
+                const row = textEl("div", "rv-row", "");
+                row.appendChild(textEl("span", "", s + " ★"));
+                const bar = textEl("span", "rv-bar", "");
+                const fill = document.createElement("i");
+                fill.style.width = (list.length ? Math.round(counts[s] * 100 / list.length) : 0) + "%";
+                bar.appendChild(fill);
+                row.appendChild(bar);
+                row.appendChild(textEl("b", "", String(counts[s])));
+                box.appendChild(row);
+            }
+        }
+
+        function drawStars() {
+            starsBox.textContent = "";
+            for (let s = 1; s <= 5; s += 1) {
+                const b = textEl("button", "rv-star" + (s <= picked ? " on" : ""), "★");
+                b.type = "button";
+                b.setAttribute("aria-label", s + " star");
+                b.addEventListener("click", function () {
+                    picked = s;
+                    drawStars();
+                    text.disabled = false;
+                    text.placeholder = "Write a comment (optional)";
+                    send.disabled = false;
+                });
+                starsBox.appendChild(b);
+            }
+        }
+
+        function lockForm(message) {
+            form.querySelectorAll("button, textarea").forEach(function (el) { el.disabled = true; });
+            note.textContent = message;
+        }
+
+        function setup() {
+            const stats = getStats();
+            const level = levelNow(currentXp(stats));
+            const total = ACTIVE_TITLE.chapters.length;
+            let read = 0;
+            stats.read.forEach(function (key) { if (key.indexOf(id + "-ch") === 0) { read += 1; } });
+            const old = mine();
+            if (!isSignedIn()) { lockForm("Sign in to rate this series."); return; }
+            if (!canReview(level, total, read)) {
+                lockForm("Read " + Math.min(reviewNeeds(level), total) + " chapters to rate (you read " + read + ").");
+                return;
+            }
+            if (old) {
+                picked = old.rating;
+                text.value = old.body || "";
+                text.disabled = false;
+                send.disabled = false;
+                note.textContent = "You rated this. You can change it.";
+            } else {
+                note.textContent = "A star rating is needed. The comment is optional.";
+            }
+            drawStars();
+        }
+
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            if (!picked) { return; }
+            const entry = { rating: picked, body: text.value.trim() };
+            const all = localAll();
+            all[id] = entry;
+            saveData("mp_reviews", all);
+            note.textContent = "Saved.";
+            load();
+            if (isSignedIn() && window.SUPABASE) {
+                sbUser("POST", "reviews?on_conflict=title_id,user_id", { title_id: id, rating: entry.rating, body: entry.body || null }, "resolution=merge-duplicates").catch(function () {});
+            }
+        });
+
+        document.querySelectorAll(".rv-sw").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                mode = btn.dataset.rv;
+                document.querySelectorAll(".rv-sw").forEach(function (b) { b.classList.toggle("active", b === btn); });
+                draw();
+            });
+        });
+
+        function load() {
+            const own = mine();
+            const fromLocal = own ? [{ rating: own.rating, body: own.body }] : [];
+            rows = fromLocal;
+            draw();
+            if (window.SUPABASE && window.TITLES_SOURCE === "server") {
+                fetch(window.SUPABASE.url + "/rest/v1/reviews?title_id=eq." + encodeURIComponent(id) + "&select=rating,body", { headers: { apikey: window.SUPABASE.key } })
+                    .then(function (r) { return r.ok ? r.json() : null; })
+                    .then(function (data) { if (data) { rows = data; draw(); } })
+                    .catch(function () {});
+            }
+        }
+
+        setup();
+        load();
+    })();
+}
