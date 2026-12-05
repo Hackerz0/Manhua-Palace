@@ -2427,8 +2427,10 @@ function sbUser(method, path, body, prefer) {
             return send(data.access_token);
         });
     }).then(function (response) {
-        if (!response.ok) { throw new Error("Server answered " + response.status); }
-        return response.status === 204 ? null : response.json().catch(function () { return null; });
+        if (!response.ok) {
+            return response.text().then(function (body) { throw new Error("Server answered " + response.status + " " + body.slice(0, 160)); });
+        }
+        return response.status === 204 ? null : response.text().then(function (body) { try { return body ? JSON.parse(body) : null; } catch (e) { return null; } });
     });
 }
 
@@ -2821,7 +2823,7 @@ if (document.getElementById("rv-stats") && ACTIVE_TITLE) {
             note.textContent = "Saved.";
             load();
             if (isSignedIn() && window.SUPABASE) {
-                sbUser("POST", "reviews?on_conflict=title_id,user_id", { title_id: id, rating: entry.rating, body: entry.body || null }, "resolution=merge-duplicates").then(function () { if (online()) { load(); } }).catch(function () {});
+                sbUser("POST", "reviews?on_conflict=title_id,user_id", { title_id: id, rating: entry.rating, body: entry.body || null }, "resolution=merge-duplicates").then(function () { note.textContent = "Saved."; load(); }).catch(function (error) { note.textContent = "Saved on this device only. " + error.message; });
             }
         });
 
@@ -2845,9 +2847,13 @@ if (document.getElementById("rv-stats") && ACTIVE_TITLE) {
             if (!online()) { return; }
             const select = "id,rating,body,created_at,updated_at,user_id,profiles(username),review_likes(user_id),review_replies(id,user_id,body,created_at,updated_at,profiles(username))";
             fetch(window.SUPABASE.url + "/rest/v1/reviews?title_id=eq." + encodeURIComponent(id) + "&select=" + encodeURIComponent(select), { headers: { apikey: window.SUPABASE.key } })
-                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (r) {
+                    if (r.ok) { return r.json(); }
+                    return r.text().then(function (body) { throw new Error(r.status + " " + body.slice(0, 160)); });
+                })
                 .then(function (data) {
                     if (!data) { return; }
+                    document.getElementById("rv-status").textContent = "";
                     const me = myId();
                     rows = data.map(function (r) {
                         return {
@@ -2866,7 +2872,7 @@ if (document.getElementById("rv-stats") && ACTIVE_TITLE) {
                     });
                     draw();
                 })
-                .catch(function () {});
+                .catch(function (error) { document.getElementById("rv-status").textContent = "Could not load reviews from the server: " + error.message; });
         }
 
         setup();

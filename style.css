@@ -2899,3 +2899,23 @@ select.pf-input{
 .rv-reply-form{display:flex;gap:6px}
 .rv-reply-form input{flex:1;min-width:0;border-radius:8px;border:1px solid #8884;background:transparent;color:inherit;padding:6px 8px;font:inherit}
 a.rv-card-name{color:inherit;text-decoration:underline}
+
+/* Panel Atlas name and header follow the chosen colour in Light mode */
+:root[data-theme="light"][data-accent] header a,
+:root[data-theme="light"][data-accent] header a h1,
+:root[data-theme="light"][data-accent] header h1,
+:root[data-theme="light"][data-accent] footer a,
+:root[data-theme="light"][data-accent] #sidebar .brand,
+:root[data-theme="light"][data-accent] #sidebar h2{
+  color:var(--text);
+}
+/* First colour: black in Dark mode, white in Light mode */
+:root[data-theme="light"] .swatch[data-accent=""]{
+  --sw1:#FFFFFF !important;
+  --sw2:#E0E0E0 !important;
+}
+:root[data-theme="light"][data-accent] .sidebar-head,
+:root[data-theme="light"][data-accent] .sidebar-head span{
+  color:var(--text);
+  border-color:var(--line);
+}
