@@ -702,60 +702,298 @@ if (libraryButton) {
 }
 
 /* ---------- Library page ---------- */
-const libraryList = document.getElementById("library-list");
-if (libraryList) {
-    const emptyMessage = libraryList.innerHTML;
+const BASE_CATS = [["all", "All"], ["reading", "Reading"], ["later", "Read Later"], ["completed", "Completed"], ["trash", "Trash"]];
+
+function getFolders() {
+    const list = loadData("mp_folders", []);
+    return Array.isArray(list) ? list.slice(0, 3) : [];
+}
+function getMeta() {
+    const meta = loadData("mp_lib_meta", {});
+    return meta && typeof meta === "object" ? meta : {};
+}
+function getHistory() {
+    const hist = loadData("mp_history", {});
+    return hist && typeof hist === "object" ? hist : {};
+}
+function agoText(ms) {
+    if (!ms || isNaN(ms)) { return "unknown"; }
+    const s = (Date.now() - ms) / 1000;
+    if (s < 60) { return "just now"; }
+    function plural(n, word) { return n + " " + word + (n === 1 ? "" : "s") + " ago"; }
+    if (s < 3600) { return Math.floor(s / 60) + " min ago"; }
+    if (s < 86400) { return plural(Math.floor(s / 3600), "hour"); }
+    if (s < 86400 * 30) { return plural(Math.floor(s / 86400), "day"); }
+    return plural(Math.floor(s / (86400 * 30)), "month");
+}
+function readCount(titleId) {
+    return getStats().read.filter(function (key) { return key.indexOf(titleId + "-ch") === 0; }).length;
+}
+function titleItem(id) {
+    return (window.TITLES || []).find(function (t) { return t.id === id; });
+}
+
+const libraryTabs = document.getElementById("lib-tabs");
+if (libraryTabs) {
+    let activeCat = "all";
+    const catBox = document.getElementById("lib-cats");
+    const listBox = document.getElementById("lib-list");
+
+    function categoryOf(id) {
+        const meta = getMeta()[id] || "reading";
+        const valid = BASE_CATS.some(function (c) { return c[0] === meta; }) || getFolders().some(function (f) { return f.id === meta; });
+        return valid ? meta : "reading";
+    }
+    function allCats() {
+        return BASE_CATS.concat(getFolders().map(function (f) { return [f.id, f.name]; }));
+    }
+
+    function makeCover(item) {
+        if (item && item.cover) {
+            const image = document.createElement("img");
+            image.className = "lib-cover";
+            image.src = item.cover;
+            image.alt = "";
+            return image;
+        }
+        const box = document.createElement("div");
+        box.className = "lib-cover lib-nocover";
+        box.textContent = "No Cover";
+        return box;
+    }
+
+    function renderCats() {
+        catBox.textContent = "";
+        allCats().forEach(function (c) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "lib-cat" + (c[0] === activeCat ? " active" : "");
+            button.textContent = c[1];
+            button.addEventListener("click", function () { activeCat = c[0]; renderLibrary(); });
+            catBox.appendChild(button);
+        });
+        if (getFolders().length < 3) {
+            const add = document.createElement("button");
+            add.type = "button";
+            add.className = "lib-cat";
+            add.textContent = "+ Add New Folder";
+            add.addEventListener("click", function () {
+                const name = (window.prompt("Folder name (up to 20 letters):") || "").trim().slice(0, 20);
+                if (!name) { return; }
+                const folders = getFolders();
+                folders.push({ id: "f" + Date.now(), name: name });
+                saveData("mp_folders", folders);
+                renderLibrary();
+            });
+            catBox.appendChild(add);
+        }
+    }
 
     function renderLibrary() {
-        const library = getLibrary();
+        renderCats();
+        listBox.textContent = "";
+        const ids = getLibrary().filter(function (id) {
+            const cat = categoryOf(id);
+            return activeCat === "all" ? cat !== "trash" : cat === activeCat;
+        });
 
-        if (library.length === 0) {
-            libraryList.className = "empty-state";
-            libraryList.innerHTML = emptyMessage;
+        const folder = getFolders().find(function (f) { return f.id === activeCat; });
+        if (folder) {
+            const del = document.createElement("button");
+            del.type = "button";
+            del.className = "page-btn";
+            del.textContent = "Delete folder \"" + folder.name + "\"";
+            del.addEventListener("click", function () {
+                if (!window.confirm("Delete this folder? Its titles move to Reading.")) { return; }
+                saveData("mp_folders", getFolders().filter(function (f) { return f.id !== folder.id; }));
+                activeCat = "all";
+                renderLibrary();
+            });
+            listBox.appendChild(del);
+        }
+
+        if (ids.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "empty-state";
+            empty.innerHTML = "<p><b>Nothing here.</b></p><p>Open a title and press \"Add to Library\" to save it.</p>";
+            const browse = document.createElement("a");
+            browse.href = "filter.html";
+            browse.className = "page-btn";
+            browse.textContent = "Browse Series";
+            empty.appendChild(browse);
+            listBox.appendChild(empty);
             return;
         }
 
-        libraryList.className = "";
-        libraryList.textContent = "";
-        const container = document.createElement("div");
-        container.className = "home-container";
-
-        library.forEach(function (id) {
-            const item = CATALOG[id];
+        ids.forEach(function (id) {
+            const item = titleItem(id);
+            const hist = getHistory()[id];
+            const total = item ? item.chapters.length : 0;
+            const done = readCount(id);
             const card = document.createElement("div");
-            card.className = "home-card";
+            card.className = "lib-card";
 
-            const image = document.createElement("img");
-            image.className = "home-img";
-            image.src = item.cover;
-            image.alt = item.title + " cover";
+            const top = document.createElement("div");
+            top.className = "lib-top";
+            top.appendChild(makeCover(item));
 
-            const titleLink = document.createElement("a");
-            titleLink.href = item.link;
-            titleLink.className = "detail-btn";
-            const title = document.createElement("h3");
-            title.textContent = item.title;
-            titleLink.appendChild(title);
+            const info = document.createElement("div");
+            info.className = "lib-info";
+            const name = document.createElement("a");
+            name.href = CATALOG[id].link;
+            name.className = "lib-title";
+            name.textContent = CATALOG[id].title;
+            info.appendChild(name);
+            if (item && item.rating) {
+                info.appendChild(textEl("span", "lib-rating", "★ " + item.rating));
+            }
+            info.appendChild(textEl("div", "lib-line", "Last Read At: " + (hist ? agoText(hist.time) : "never")));
+            info.appendChild(textEl("div", "lib-line", "Novel Updated: " + (item ? agoText(Date.parse(item.updated)) : "unknown")));
+            const progress = textEl("div", "lib-progress", "Progress: " + done + "/" + total);
+            const bar = document.createElement("div");
+            bar.className = "pf-bar";
+            const fill = document.createElement("div");
+            fill.className = "lib-fill";
+            fill.style.width = total ? Math.min(100, Math.round(done / total * 100)) + "%" : "0%";
+            bar.appendChild(fill);
+            info.appendChild(progress);
+            info.appendChild(bar);
+            top.appendChild(info);
+            card.appendChild(top);
 
-            const chapter = document.createElement("p");
-            const chapterBold = document.createElement("b");
-            chapterBold.textContent = item.chapter;
-            chapter.appendChild(chapterBold);
+            const row = document.createElement("div");
+            row.className = "lib-row";
+            const go = document.createElement("a");
+            go.className = "lib-go";
+            const startAt = hist ? hist.ch : (item && item.chapters[0] ? item.chapters[0].number : 1);
+            go.href = item && item.chapters.length ? chapterHref(id, startAt) : CATALOG[id].link;
+            go.textContent = hist ? "Continue" : "Start reading";
+            row.appendChild(go);
 
-            const removeButton = document.createElement("button");
-            removeButton.className = "page-btn";
-            removeButton.textContent = "Remove";
-            removeButton.addEventListener("click", function () {
-                saveData("mp_library", getLibrary().filter(function (other) { return other !== id; }));
-                renderLibrary();
+            const select = document.createElement("select");
+            select.className = "lib-select";
+            allCats().filter(function (c) { return c[0] !== "all"; }).forEach(function (c) {
+                const option = document.createElement("option");
+                option.value = c[0];
+                option.textContent = c[1];
+                option.selected = c[0] === categoryOf(id);
+                select.appendChild(option);
             });
-
-            card.append(image, titleLink, chapter, removeButton);
-            container.appendChild(card);
+            const removeOption = document.createElement("option");
+            removeOption.value = "__remove";
+            removeOption.textContent = "Remove from library";
+            select.appendChild(removeOption);
+            select.addEventListener("change", function () {
+                if (select.value === "__remove") {
+                    saveData("mp_library", getLibrary().filter(function (other) { return other !== id; }));
+                } else {
+                    const meta = getMeta();
+                    meta[id] = select.value;
+                    saveData("mp_lib_meta", meta);
+                }
+                renderLibrary();
+                renderUpdates();
+            });
+            row.appendChild(select);
+            card.appendChild(row);
+            listBox.appendChild(card);
         });
-
-        libraryList.appendChild(container);
     }
+
+    function renderUpdates() {
+        const box = document.getElementById("lib-updates");
+        box.textContent = "";
+        const stats = getStats();
+        let any = false;
+        getLibrary().forEach(function (id) {
+            if (categoryOf(id) === "trash") { return; }
+            const item = titleItem(id);
+            if (!item) { return; }
+            const unread = item.chapters.filter(function (c) { return stats.read.indexOf(id + "-ch" + c.number) === -1; });
+            if (!unread.length) { return; }
+            any = true;
+            const card = document.createElement("div");
+            card.className = "lib-card";
+            const top = document.createElement("div");
+            top.className = "lib-top";
+            top.appendChild(makeCover(item));
+            const info = document.createElement("div");
+            info.className = "lib-info";
+            const name = document.createElement("a");
+            name.href = CATALOG[id].link;
+            name.className = "lib-title";
+            name.textContent = item.name;
+            info.appendChild(name);
+            info.appendChild(textEl("div", "lib-line", unread.length + (unread.length === 1 ? " chapter" : " chapters") + " you have not read"));
+            info.appendChild(textEl("div", "lib-line", "Updated: " + agoText(Date.parse(item.updated))));
+            const next = document.createElement("a");
+            next.className = "lib-go lib-go-solo";
+            next.href = chapterHref(id, unread[0].number);
+            next.textContent = "Read " + unread[0].title;
+            info.appendChild(next);
+            top.appendChild(info);
+            card.appendChild(top);
+            box.appendChild(card);
+        });
+        if (!any) {
+            box.innerHTML = '<div class="empty-state"><p><b>You are all caught up.</b></p><p>Titles in your library with chapters you have not read show here.</p></div>';
+        }
+    }
+
+    function renderHistory() {
+        const box = document.getElementById("lib-history");
+        const clear = document.getElementById("lib-clear-history");
+        box.textContent = "";
+        const hist = getHistory();
+        const ids = Object.keys(hist).filter(function (id) { return titleItem(id); }).sort(function (a, b) { return hist[b].time - hist[a].time; });
+        clear.hidden = ids.length === 0;
+        if (!ids.length) {
+            box.innerHTML = '<div class="empty-state"><p><b>No history yet.</b></p><p>Series you read show up here.</p></div>';
+            return;
+        }
+        ids.forEach(function (id) {
+            const item = titleItem(id);
+            const card = document.createElement("div");
+            card.className = "lib-card";
+            const top = document.createElement("div");
+            top.className = "lib-top";
+            top.appendChild(makeCover(item));
+            const info = document.createElement("div");
+            info.className = "lib-info";
+            const name = document.createElement("a");
+            name.href = CATALOG[id].link;
+            name.className = "lib-title";
+            name.textContent = item.name;
+            info.appendChild(name);
+            info.appendChild(textEl("div", "lib-line", "Last read chapter " + hist[id].ch + ", " + agoText(hist[id].time)));
+            const go = document.createElement("a");
+            go.className = "lib-go lib-go-solo";
+            go.href = chapterHref(id, hist[id].ch);
+            go.textContent = "Continue";
+            info.appendChild(go);
+            top.appendChild(info);
+            card.appendChild(top);
+            box.appendChild(card);
+        });
+    }
+
+    document.getElementById("lib-clear-history").addEventListener("click", function () {
+        if (window.confirm("Clear your reading history?")) {
+            saveData("mp_history", {});
+            renderHistory();
+            renderLibrary();
+        }
+    });
+
+    const libTabButtons = Array.from(libraryTabs.querySelectorAll(".pf-tab"));
+    libTabButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+            libTabButtons.forEach(function (other) { other.classList.toggle("active", other === button); });
+            document.querySelectorAll("[data-libpanel]").forEach(function (panel) { panel.hidden = panel.dataset.libpanel !== button.dataset.lib; });
+            if (button.dataset.lib === "updates") { renderUpdates(); }
+            if (button.dataset.lib === "history") { renderHistory(); }
+        });
+    });
 
     renderLibrary();
 }
@@ -805,6 +1043,9 @@ if (document.querySelector(".reader-content") && ACTIVE_TITLE && ACTIVE_CHAPTER)
     const list = ACTIVE_TITLE.chapters;
     const at = list.indexOf(ACTIVE_CHAPTER);
     document.title = ACTIVE_CHAPTER.title + " - " + ACTIVE_TITLE.name + " - Panel Atlas";
+    const historyNow = loadData("mp_history", {});
+    historyNow[ACTIVE_TITLE.id] = { ch: ACTIVE_CHAPTER.number, time: Date.now() };
+    saveData("mp_history", historyNow);
     const titleLink = document.getElementById("reader-title-link");
     titleLink.textContent = ACTIVE_TITLE.name;
     titleLink.href = "details.html?title=" + ACTIVE_TITLE.id;
@@ -1944,6 +2185,9 @@ if (document.getElementById("reader-bar") && readerContent && ACTIVE_TITLE && AC
             window.applyReaderWidth();
         }
         showChapterEnd(next);
+        const historyNext = loadData("mp_history", {});
+        historyNext[ACTIVE_TITLE.id] = { ch: next.number, time: Date.now() };
+        saveData("mp_history", historyNext);
         history.replaceState(null, "", chapterHref(ACTIVE_TITLE.id, next.number));
     }
 
