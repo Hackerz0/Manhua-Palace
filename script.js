@@ -280,7 +280,7 @@ if (filterListBox) {
         card.dataset.rating = String(item.rating);
         card.dataset.reviews = String(item.reviews);
         const first = item.chapters[0];
-        const rating = item.rating ? item.rating + (item.reviews ? " (" + item.reviews + ")" : "") : "N/A";
+        const rating = item.rating ? Number(item.rating).toFixed(1) + " ★" + (item.reviews ? " (" + item.reviews + ")" : "") : "N/A";
         card.innerHTML = '<h2 class="novel-title"></h2><hr><div class="novel-top"></div><div class="main-bottom"><div class="genres"></div><p><b>Description:</b> <span class="desc"></span></p></div>';
         card.querySelector(".novel-title").textContent = item.name;
         const top = card.querySelector(".novel-top");
@@ -295,7 +295,7 @@ if (filterListBox) {
         }
         const info = document.createElement("div");
         info.className = "novel-info";
-        [["Status: " + statusText(item)], ["Views: " + item.views], ["Chapters: " + item.chapters.length], ["Rating: ★ " + rating]].forEach(function (row) {
+        [["Status: " + statusText(item)], ["Views: " + item.views], ["Chapters: " + item.chapters.length], ["Rating: " + rating]].forEach(function (row) {
             info.appendChild(textEl("div", "stat-box", row[0]));
         });
         const buttons = document.createElement("div");
@@ -854,7 +854,7 @@ if (libraryTabs) {
             name.textContent = CATALOG[id].title;
             info.appendChild(name);
             if (item && item.rating) {
-                info.appendChild(textEl("span", "lib-rating", "★ " + item.rating));
+                info.appendChild(textEl("span", "lib-rating", Number(item.rating).toFixed(1) + " ★"));
             }
             info.appendChild(textEl("div", "lib-line", "Last Read At: " + (hist ? agoText(hist.time) : "never")));
             info.appendChild(textEl("div", "lib-line", "Novel Updated: " + (item ? agoText(Date.parse(item.updated)) : "unknown")));
@@ -2578,6 +2578,18 @@ if (document.getElementById("rv-stats") && ACTIVE_TITLE) {
         function localAll() { return loadData("mp_reviews", {}); }
         function mine() { return localAll()[id] || null; }
 
+        function showAverage() {
+            const el = document.querySelector('[data-f="rating"]');
+            if (!el) { return; }
+            if (rows.length) {
+                let t = 0;
+                rows.forEach(function (r) { t += r.rating; });
+                el.textContent = (t / rows.length).toFixed(1) + " ★";
+            } else {
+                el.textContent = ACTIVE_TITLE.rating ? Number(ACTIVE_TITLE.rating).toFixed(1) + " ★" : "N/A";
+            }
+        }
+
         function starText(n) { return "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n); }
 
         function draw() {
@@ -2594,6 +2606,7 @@ if (document.getElementById("rv-stats") && ACTIVE_TITLE) {
                 row.appendChild(textEl("b", "", String(counts[s])));
                 box.appendChild(row);
             }
+            showAverage();
             const out = document.getElementById("rv-list");
             out.textContent = "";
             if (!list.length) { out.appendChild(textEl("p", "d-empty", mode === "comment" ? "No comments yet." : "No ratings yet.")); }
