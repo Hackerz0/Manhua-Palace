@@ -2593,7 +2593,10 @@ if (document.getElementById("rv-stats") && ACTIVE_TITLE) {
         function starText(n) { return "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n); }
 
         function draw() {
-            const list = rows.filter(function (r) { return mode === "comment" ? !!r.body : true; });
+            const list = rows.filter(function (r) { return mode === "comment" ? !!r.body : true; }).sort(function (a, b) {
+                if (!!a.mine !== !!b.mine) { return a.mine ? -1 : 1; }
+                return (b.ts || 0) - (a.ts || 0);
+            });
             const counts = [0, 0, 0, 0, 0, 0];
             let sum = 0;
             list.forEach(function (r) { counts[r.rating] += 1; sum += r.rating; });
@@ -2612,7 +2615,25 @@ if (document.getElementById("rv-stats") && ACTIVE_TITLE) {
             if (!list.length) { out.appendChild(textEl("p", "d-empty", mode === "comment" ? "No comments yet." : "No ratings yet.")); }
             list.forEach(function (r) {
                 const card = textEl("div", "rv-card", "");
-                card.appendChild(textEl("div", "rv-card-stars", starText(r.rating)));
+                const head = textEl("div", "rv-card-head", "");
+                head.appendChild(textEl("span", "rv-card-name", r.mine ? "You" : (r.name || "Reader")));
+                head.appendChild(textEl("span", "rv-card-stars", starText(r.rating)));
+                if (!r.mine) {
+                    const rep = textEl("button", "rv-report", "Report");
+                    rep.type = "button";
+                    rep.addEventListener("click", function () {
+                        if (rep.disabled || !window.SUPABASE) { return; }
+                        rep.disabled = true;
+                        rep.textContent = "Reported";
+                        fetch(window.SUPABASE.url + "/rest/v1/reports", {
+                            method: "POST",
+                            headers: { apikey: window.SUPABASE.key, "Content-Type": "application/json" },
+                            body: JSON.stringify({ title_id: id, reason: "Bad review or comment", note: ("user " + (r.uid || "?") + ": " + (r.body || "")).slice(0, 300) })
+                        }).catch(function () {});
+                    });
+                    head.appendChild(rep);
+                }
+                card.appendChild(head);
                 if (r.body) { card.appendChild(textEl("p", "rv-card-body", r.body)); }
                 out.appendChild(card);
             });
@@ -2667,7 +2688,7 @@ if (document.getElementById("rv-stats") && ACTIVE_TITLE) {
         form.addEventListener("submit", function (event) {
             event.preventDefault();
             if (!picked) { return; }
-            const entry = { rating: picked, body: text.value.trim() };
+            const entry = { rating: picked, body: text.value.trim(), ts: Date.now() };
             const all = localAll();
             all[id] = entry;
             saveData("mp_reviews", all);
@@ -2688,13 +2709,23 @@ if (document.getElementById("rv-stats") && ACTIVE_TITLE) {
 
         function load() {
             const own = mine();
-            const fromLocal = own ? [{ rating: own.rating, body: own.body }] : [];
+            const fromLocal = own ? [{ rating: own.rating, body: own.body, ts: own.ts, mine: true }] : [];
             rows = fromLocal;
             draw();
             if (window.SUPABASE && window.TITLES_SOURCE === "server") {
-                fetch(window.SUPABASE.url + "/rest/v1/reviews?title_id=eq." + encodeURIComponent(id) + "&select=rating,body", { headers: { apikey: window.SUPABASE.key } })
+                fetch(window.SUPABASE.url + "/rest/v1/reviews?title_id=eq." + encodeURIComponent(id) + "&select=rating,body,created_at,user_id", { headers: { apikey: window.SUPABASE.key } })
                     .then(function (r) { return r.ok ? r.json() : null; })
-                    .then(function (data) { if (data) { rows = data; draw(); } })
+                    .then(function (data) {
+                        if (!data) { return; }
+                        const session = currentSession();
+                        const me = session && session.user ? session.user.id : null;
+                        const own2 = mine();
+                        rows = data.map(function (r) {
+                            const isMine = !!me && r.user_id === me;
+                            return { rating: r.rating, body: r.body, uid: r.user_id, ts: isMine && own2 && own2.ts ? own2.ts : Date.parse(r.created_at) || 0, mine: isMine };
+                        });
+                        draw();
+                    })
                     .catch(function () {});
             }
         }
