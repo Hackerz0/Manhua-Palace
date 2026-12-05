@@ -302,8 +302,9 @@ if (filterListBox) {
         buttons.className = "button-box";
         const details = textEl("a", "details-btn", " Details");
         details.href = detailsHref(item);
-        const start = textEl("a", "details-btn", " Start Reading");
-        start.href = first ? chapterHref(item.id, first.number) : "#";
+        const resumeAt = resumeFor(item.id);
+        const start = textEl("a", "details-btn", resumeAt ? " Continue " + resumeAt.ch + "/" + resumeAt.total : " Start Reading");
+        start.href = resumeAt ? chapterHref(item.id, resumeAt.ch) : (first ? chapterHref(item.id, first.number) : "#");
         buttons.appendChild(details);
         buttons.appendChild(start);
         info.appendChild(buttons);
@@ -645,6 +646,7 @@ function saveData(key, value) {
     }
 }
 
+const BASE_CATS = [["all", "All"], ["reading", "Reading"], ["later", "Read Later"], ["completed", "Completed"], ["trash", "Trash"]];
 function getLibrary() {
     const list = loadData("mp_library", []);
     return Array.isArray(list) ? list.filter(function (id) { return CATALOG[id]; }) : [];
@@ -694,8 +696,22 @@ if (libraryButton) {
     }
 }
 
+/* Where did you stop in a title? Uses your history, or the furthest chapter you finished. */
+function resumeFor(id) {
+    const item = (window.TITLES || []).find(function (t) { return t.id === id; });
+    if (!item || !item.chapters.length) { return null; }
+    const hist = getHistory()[id];
+    let ch = hist ? hist.ch : 0;
+    if (!ch) {
+        getStats().read.forEach(function (key) {
+            if (key.indexOf(id + "-ch") === 0) { ch = Math.max(ch, Number(key.slice((id + "-ch").length)) || 0); }
+        });
+    }
+    if (!ch || !item.chapters.some(function (c) { return c.number === ch; })) { return null; }
+    return { ch: ch, total: item.chapters.length };
+}
+
 /* ---------- Library page ---------- */
-const BASE_CATS = [["all", "All"], ["reading", "Reading"], ["later", "Read Later"], ["completed", "Completed"], ["trash", "Trash"]];
 
 function getFolders() {
     const list = loadData("mp_folders", []);
@@ -858,9 +874,10 @@ if (libraryTabs) {
             row.className = "lib-row";
             const go = document.createElement("a");
             go.className = "lib-go";
-            const startAt = hist ? hist.ch : (item && item.chapters[0] ? item.chapters[0].number : 1);
+            const resume = resumeFor(id);
+            const startAt = resume ? resume.ch : (item && item.chapters[0] ? item.chapters[0].number : 1);
             go.href = item && item.chapters.length ? chapterHref(id, startAt) : CATALOG[id].link;
-            go.textContent = hist ? "Continue" : "Start reading";
+            go.textContent = resume ? "Continue " + resume.ch + "/" + resume.total : "Start reading";
             row.appendChild(go);
 
             const select = document.createElement("select");
@@ -2088,7 +2105,12 @@ if (document.getElementById("details-report-btn") && ACTIVE_TITLE) {
     const cover = document.querySelector('[data-f="cover"]');
     cover.src = item.cover;
     cover.alt = item.name + " cover";
-    if (item.chapters.length) { document.querySelector('[data-f="start"]').href = chapterHref(item.id, item.chapters[0].number); }
+    if (item.chapters.length) {
+        const startBtn = document.querySelector('[data-f="start"]');
+        const resumeHere = resumeFor(item.id);
+        startBtn.href = chapterHref(item.id, resumeHere ? resumeHere.ch : item.chapters[0].number);
+        startBtn.textContent = resumeHere ? "Continue " + resumeHere.ch + "/" + resumeHere.total : "Start Reading";
+    }
     document.querySelector(".library-btn").dataset.id = item.id;
     const chips = document.querySelector('[data-f="genres"]');
     item.genres.forEach(function (name) {
