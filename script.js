@@ -2379,6 +2379,7 @@ function clearSession() {
         localStorage.removeItem("mp_library");
         localStorage.removeItem("mp_lib_synced");
         ACCOUNT_KEYS.forEach(function (key) { localStorage.removeItem(key); });
+        localStorage.removeItem("mp_author");
     } catch (error) {}
 }
 function currentSession() {
@@ -3050,4 +3051,41 @@ if (contactForm) {
             status.textContent = "Could not send. Please try again later.";
         }).then(function () { sendBtn.disabled = false; });
     });
+}
+
+/* ---------- Views and Creator XP ---------- */
+/* Count one view per title per device per day. Never count your own works. */
+if (document.getElementById("reader-bar") && ACTIVE_TITLE && window.SUPABASE && window.TITLES_SOURCE !== "backup") {
+    (function () {
+        try {
+            const today = new Date().toISOString().slice(0, 10);
+            const seen = loadData("mp_views", {});
+            const session = currentSession();
+            const me = session && session.user ? session.user.id : null;
+            if (seen[ACTIVE_TITLE.id] === today || (me && ACTIVE_TITLE.uploaded_by === me)) { return; }
+            seen[ACTIVE_TITLE.id] = today;
+            saveData("mp_views", seen);
+            fetch(window.SUPABASE.url + "/rest/v1/rpc/add_view", {
+                method: "POST",
+                headers: { apikey: window.SUPABASE.key, "Content-Type": "application/json" },
+                body: JSON.stringify({ t: ACTIVE_TITLE.id })
+            }).catch(function () {});
+        } catch (error) { /* ignore */ }
+    })();
+}
+
+/* Creator XP: add up the views on the works you uploaded, from the server */
+if (document.getElementById("pf-perk-level") && isSignedIn() && window.SUPABASE) {
+    (function () {
+        const session = currentSession();
+        if (!session || !session.user) { return; }
+        sbUser("GET", "titles?uploaded_by=eq." + session.user.id + "&approved=eq.true&select=views").then(function (rows) {
+            const next = { titles: rows.length, views: rows.reduce(function (sum, r) { return sum + (Number(r.views) || 0); }, 0) };
+            const old = authorData() || { titles: 0, views: 0 };
+            if (old.titles !== next.titles || old.views !== next.views) {
+                saveData("mp_author", next);
+                window.location.reload();
+            }
+        }).catch(function () {});
+    })();
 }
