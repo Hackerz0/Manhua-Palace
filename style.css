@@ -2707,7 +2707,7 @@ select.pf-input{
 .lib-sheet-overlay{
   position:fixed;
   inset:0;
-  z-index:300;
+  z-index:3000;
   display:flex;
   align-items:flex-end;
   background-color:rgba(0,0,0,0);

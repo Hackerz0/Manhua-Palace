@@ -2207,17 +2207,33 @@ if (document.getElementById("reader-bar") && readerContent && ACTIVE_TITLE && AC
         if (window.applyReaderWidth) {
             window.applyReaderWidth();
         }
-        showChapterEnd(next);
+        blocks.push({ chapter: next, el: block });
+        showVisibleChapter();
+    }
+
+    /* The top bar, the address and your history follow the chapter that is on screen, not the last one loaded */
+    const blocks = [{ chapter: ACTIVE_CHAPTER, el: readerContent.querySelector(".reader-img") || readerContent }];
+    let shownChapter = ACTIVE_CHAPTER;
+    function showVisibleChapter() {
+        let current = blocks[0];
+        const line = window.innerHeight * 0.4;
+        blocks.forEach(function (entry) {
+            if (entry.el.getBoundingClientRect().top <= line) { current = entry; }
+        });
+        if (current.chapter === shownChapter) { return; }
+        shownChapter = current.chapter;
+        showChapterEnd(shownChapter);
         const historyNext = loadData("mp_history", {});
-        historyNext[ACTIVE_TITLE.id] = { ch: next.number, time: Date.now() };
+        historyNext[ACTIVE_TITLE.id] = { ch: shownChapter.number, time: Date.now() };
         saveData("mp_history", historyNext);
-        history.replaceState(null, "", chapterHref(ACTIVE_TITLE.id, next.number));
+        history.replaceState(null, "", chapterHref(ACTIVE_TITLE.id, shownChapter.number));
     }
 
     window.addEventListener("scroll", function () {
         if (getSettings().readerType !== "infinite") {
             return;
         }
+        showVisibleChapter();
         const left = document.documentElement.scrollHeight - window.scrollY - window.innerHeight;
         if (left < 1500) {
             loadNextChapter();
