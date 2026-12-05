@@ -2845,7 +2845,7 @@ if (document.getElementById("rv-stats") && ACTIVE_TITLE) {
             rows = own ? [{ id: null, rating: own.rating, body: own.body, ts: own.ts, mine: true, likes: [], replies: [] }] : [];
             draw();
             if (!online()) { return; }
-            const select = "id,rating,body,created_at,updated_at,user_id,profiles(username),review_likes(user_id),review_replies(id,user_id,body,created_at,updated_at,profiles(username))";
+            const select = "id,rating,body,created_at,updated_at,user_id,profiles!reviews_profile_fk(username),review_likes(user_id),review_replies(id,user_id,body,created_at,updated_at,profiles!review_replies_user_id_fkey(username))";
             fetch(window.SUPABASE.url + "/rest/v1/reviews?title_id=eq." + encodeURIComponent(id) + "&select=" + encodeURIComponent(select), { headers: { apikey: window.SUPABASE.key } })
                 .then(function (r) {
                     if (r.ok) { return r.json(); }
