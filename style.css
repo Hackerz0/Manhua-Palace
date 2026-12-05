@@ -2824,3 +2824,14 @@ select.pf-input{
 .rv-more{background:none;border:0;color:inherit;opacity:.7;font:inherit;font-size:13px;padding:4px 0;cursor:pointer;display:block}
 .rv-report{display:block;margin:4px 0 0 auto}
 .rv-form{border-top:1px solid #8883;padding-top:14px;margin-top:18px}
+:is([data-theme="dark"],[data-theme="light"]) .page-title{
+  background-color:var(--title);
+  color:var(--text);
+}
+:is([data-theme="dark"],[data-theme="light"]) .lib-progress + *,
+:is([data-theme="dark"],[data-theme="light"]) .lib-bar{
+  background-color:var(--field);
+}
+:root[data-theme="dark"][data-accent] .lib-fill{
+  background:linear-gradient(90deg, var(--accent-1), var(--accent-2));
+}
