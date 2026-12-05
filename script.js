@@ -2584,7 +2584,7 @@ if (document.getElementById("rv-stats") && ACTIVE_TITLE) {
         function localAll() { return loadData("mp_reviews", {}); }
         function mine() { return localAll()[id] || null; }
         function starText(n) { return "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n); }
-        function online() { return !!window.SUPABASE && window.TITLES_SOURCE === "server"; }
+        function online() { return !!window.SUPABASE; }
         function pretty(ms) { return new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); }
 
         function nameLink(uid, name) {
