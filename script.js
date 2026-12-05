@@ -645,6 +645,7 @@ function loadData(key, fallback) {
     }
 }
 
+var dataSyncTimer = null;
 const ACCOUNT_KEYS = ["mp_history", "mp_stats", "mp_progress", "mp_lib_meta", "mp_folders"];
 function saveData(key, value) {
     try {
@@ -2457,7 +2458,7 @@ function setLibraryQuietly(list) {
     try { localStorage.setItem("mp_library", JSON.stringify(list)); } catch (error) {}
 }
 
-let libraryPushTimer = null;
+var libraryPushTimer = null;
 function scheduleLibraryPush() {
     if (!isSignedIn() || !window.SUPABASE) { return; }
     clearTimeout(libraryPushTimer);
@@ -2977,7 +2978,6 @@ function syncAccountData(reloadWhenChanged) {
     });
 }
 
-let dataSyncTimer = null;
 function scheduleDataSync() {
     if (!isSignedIn() || !window.SUPABASE || dataSyncTimer) { return; }
     dataSyncTimer = setTimeout(function () {
