@@ -644,7 +644,11 @@ function saveData(key, value) {
     if (key === "mp_library" && typeof scheduleLibraryPush === "function") {
         scheduleLibraryPush();
     }
+    if (ACCOUNT_KEYS.indexOf(key) >= 0 && typeof scheduleDataSync === "function") {
+        scheduleDataSync();
+    }
 }
+const ACCOUNT_KEYS = ["mp_history", "mp_stats", "mp_progress", "mp_lib_meta", "mp_folders"];
 
 const BASE_CATS = [["all", "All"], ["reading", "Reading"], ["later", "Read Later"], ["completed", "Completed"], ["trash", "Trash"]];
 function getLibrary() {
@@ -2324,6 +2328,7 @@ function clearSession() {
         localStorage.removeItem("mp_user");
         localStorage.removeItem("mp_library");
         localStorage.removeItem("mp_lib_synced");
+        ACCOUNT_KEYS.forEach(function (key) { localStorage.removeItem(key); });
     } catch (error) {}
 }
 function currentSession() {
@@ -2402,11 +2407,12 @@ if (authForm) {
             clearSession();
             window.location.reload();
         };
-        if (session) {
-            authRequest("logout", {}, session.access_token).then(done, done);
-        } else {
-            done();
-        }
+        const logoutNow = function () {
+            if (session) { authRequest("logout", {}, session.access_token).then(done, done); } else { done(); }
+        };
+        /* save your progress to the account first, then clear this device */
+        const saving = session && typeof syncAccountData === "function" ? syncAccountData(false) : Promise.resolve();
+        saving.then(logoutNow, logoutNow);
     });
 }
 
@@ -2901,3 +2907,71 @@ function pushProfileName() {
             .catch(function () {});
     } catch (error) { /* ignore */ }
 })();
+
+/* ---------- Save progress, history, chapters read and folders to the account ---------- */
+function mergeAccountData(server, local) {
+    const out = {};
+    server = server || {};
+    /* history: the newest entry for each title wins */
+    const hs = server.mp_history || {};
+    const hl = local.mp_history || {};
+    out.mp_history = Object.assign({}, hs);
+    Object.keys(hl).forEach(function (id) {
+        if (!out.mp_history[id] || (hl[id].time || 0) >= (out.mp_history[id].time || 0)) { out.mp_history[id] = hl[id]; }
+    });
+    /* stats: most seconds, all chapters read, best count for each day */
+    const ss = server.mp_stats || { seconds: 0, read: [], days: {} };
+    const sl = local.mp_stats || { seconds: 0, read: [], days: {} };
+    const read = (ss.read || []).slice();
+    (sl.read || []).forEach(function (key) { if (read.indexOf(key) === -1) { read.push(key); } });
+    const days = Object.assign({}, ss.days || {});
+    Object.keys(sl.days || {}).forEach(function (day) { days[day] = Math.max(days[day] || 0, sl.days[day] || 0); });
+    out.mp_stats = { seconds: Math.max(ss.seconds || 0, sl.seconds || 0), read: read, days: days };
+    out.mp_progress = Object.assign({}, server.mp_progress || {}, local.mp_progress || {});
+    out.mp_lib_meta = Object.assign({}, server.mp_lib_meta || {}, local.mp_lib_meta || {});
+    const folders = (server.mp_folders || []).slice();
+    (local.mp_folders || []).forEach(function (f) { if (!folders.some(function (g) { return g.id === f.id; })) { folders.push(f); } });
+    out.mp_folders = folders.slice(0, 3);
+    return out;
+}
+
+function localAccountData() {
+    const out = {};
+    ACCOUNT_KEYS.forEach(function (key) {
+        const fallback = key === "mp_folders" ? [] : (key === "mp_stats" ? { seconds: 0, read: [], days: {} } : {});
+        out[key] = loadData(key, fallback);
+    });
+    return out;
+}
+
+/* Download, merge with this device, upload. Returns true when this device changed. */
+function syncAccountData(reloadWhenChanged) {
+    if (!isSignedIn() || !window.SUPABASE) { return Promise.resolve(false); }
+    return sbUser("GET", "user_data?select=data").then(function (rows) {
+        const server = rows && rows[0] ? rows[0].data : null;
+        const local = localAccountData();
+        const merged = mergeAccountData(server, local);
+        const changedHere = JSON.stringify(merged) !== JSON.stringify(local);
+        const changedThere = !server || JSON.stringify(merged) !== JSON.stringify(mergeAccountData(null, server));
+        if (changedHere) {
+            ACCOUNT_KEYS.forEach(function (key) { try { localStorage.setItem(key, JSON.stringify(merged[key])); } catch (error) {} });
+        }
+        const upload = changedThere ? sbUser("POST", "user_data?on_conflict=user_id", { data: merged, updated_at: new Date().toISOString() }, "resolution=merge-duplicates,return=minimal") : Promise.resolve();
+        return upload.then(function () {
+            if (changedHere && reloadWhenChanged) { window.location.reload(); }
+            return changedHere;
+        });
+    });
+}
+
+let dataSyncTimer = null;
+function scheduleDataSync() {
+    if (!isSignedIn() || !window.SUPABASE || dataSyncTimer) { return; }
+    dataSyncTimer = setTimeout(function () {
+        dataSyncTimer = null;
+        syncAccountData(false).catch(function () {});
+    }, 4000);
+}
+
+/* On every page: bring your progress from the account to this device */
+syncAccountData(true).catch(function () {});
