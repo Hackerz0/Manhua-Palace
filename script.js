@@ -1440,6 +1440,7 @@ if (profileForm) {
         event.preventDefault();
         const old = loadData("mp_profile", {});
         saveData("mp_profile", { name: nameInput.value.trim(), bio: bioInput.value.trim(), joined: old.joined || new Date().toISOString() });
+        if (typeof pushProfileName === "function") { pushProfileName(); }
         showToast("Saved.");
         showProfile();
         fillBio();
@@ -2561,7 +2562,7 @@ function openLibrarySheet(id, done) {
     });
 }
 
-/* ---------- Reviews: star stats (rating only / with comment) and rating form ---------- */
+/* ---------- Reviews: stats, list (likes, replies, names) and rating form ---------- */
 if (document.getElementById("rv-stats") && ACTIVE_TITLE) {
     (function () {
         const id = ACTIVE_TITLE.id;
@@ -2571,13 +2572,26 @@ if (document.getElementById("rv-stats") && ACTIVE_TITLE) {
         const text = document.getElementById("rv-text");
         const send = document.getElementById("rv-send");
         const note = document.getElementById("rv-note");
+        const BAR_COLOURS = { 5: "#22c55e", 4: "#84cc16", 3: "#eab308", 2: "#f97316", 1: "#ef4444" };
         let onlyComments = false;
         let sortBy = "best";
         let picked = 0;
         let rows = [];
+        const openReplies = {};
 
+        function myId() { const s = currentSession(); return s && s.user ? s.user.id : null; }
+        function myName() { return getProfile().name; }
         function localAll() { return loadData("mp_reviews", {}); }
         function mine() { return localAll()[id] || null; }
+        function starText(n) { return "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n); }
+        function online() { return !!window.SUPABASE && window.TITLES_SOURCE === "server"; }
+        function pretty(ms) { return new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); }
+
+        function nameLink(uid, name) {
+            const el = uid ? textEl("a", "rv-card-name", name) : textEl("span", "rv-card-name", name);
+            if (uid) { el.href = "user.html?u=" + encodeURIComponent(uid); }
+            return el;
+        }
 
         function showAverage() {
             const el = document.querySelector('[data-f="rating"]');
@@ -2591,8 +2605,6 @@ if (document.getElementById("rv-stats") && ACTIVE_TITLE) {
             }
         }
 
-        function starText(n) { return "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n); }
-
         function summary(list, idAvg, idStars, idN) {
             let t = 0;
             list.forEach(function (r) { t += r.rating; });
@@ -2602,7 +2614,69 @@ if (document.getElementById("rv-stats") && ACTIVE_TITLE) {
             document.getElementById(idN).textContent = list.length + (list.length === 1 ? " rating" : " ratings");
         }
 
-        const BAR_COLOURS = { 5: "#22c55e", 4: "#84cc16", 3: "#eab308", 2: "#f97316", 1: "#ef4444" };
+        function toast(message) { if (typeof showToast === "function") { showToast(message); } }
+
+        function toggleLike(r) {
+            if (!isSignedIn()) { toast("Sign in to like."); return; }
+            if (!r.id) { return; }
+            const me = myId();
+            const liked = r.likes.indexOf(me) >= 0;
+            r.likes = liked ? r.likes.filter(function (u) { return u !== me; }) : r.likes.concat(me);
+            draw();
+            const call = liked
+                ? sbUser("DELETE", "review_likes?review_id=eq." + r.id + "&user_id=eq." + me)
+                : sbUser("POST", "review_likes", { review_id: r.id });
+            call.catch(function () { load(); });
+        }
+
+        function sendReply(r, input) {
+            const body = input.value.trim();
+            if (!body) { return; }
+            if (!isSignedIn()) { toast("Sign in to reply."); return; }
+            input.value = "";
+            sbUser("POST", "review_replies", { review_id: r.id, body: body }).then(load).catch(function () { toast("Could not send."); });
+        }
+
+        function editReply(rep) {
+            const next = window.prompt("Edit your reply", rep.body);
+            if (next === null) { return; }
+            const body = next.trim();
+            if (!body) { return; }
+            sbUser("PATCH", "review_replies?id=eq." + rep.id, { body: body }).then(load).catch(function () { toast("Could not save."); });
+        }
+
+        function replyBlock(r) {
+            const wrap = textEl("div", "rv-replies", "");
+            r.replies.slice().sort(function (a, b) { return a.ts - b.ts; }).forEach(function (rep) {
+                const line = textEl("div", "rv-reply", "");
+                const head = textEl("div", "rv-card-head", "");
+                head.appendChild(nameLink(rep.uid, rep.mine ? (myName() || rep.name) : rep.name));
+                head.appendChild(textEl("span", "rv-card-date", pretty(rep.ts)));
+                line.appendChild(head);
+                line.appendChild(textEl("p", "rv-card-body", rep.body));
+                if (rep.mine) {
+                    const edit = textEl("button", "rv-more", "Edit");
+                    edit.type = "button";
+                    edit.addEventListener("click", function () { editReply(rep); });
+                    line.appendChild(edit);
+                }
+                wrap.appendChild(line);
+            });
+            if (isSignedIn() && r.id) {
+                const row = textEl("div", "rv-reply-form", "");
+                const input = document.createElement("input");
+                input.type = "text";
+                input.maxLength = 500;
+                input.placeholder = "Write a reply";
+                const go = textEl("button", "rv-send", "Reply");
+                go.type = "button";
+                go.addEventListener("click", function () { sendReply(r, input); });
+                row.appendChild(input);
+                row.appendChild(go);
+                wrap.appendChild(row);
+            }
+            return wrap;
+        }
 
         function draw() {
             const withComment = rows.filter(function (r) { return !!r.body; });
@@ -2612,7 +2686,6 @@ if (document.getElementById("rv-stats") && ACTIVE_TITLE) {
             for (let s = 5; s >= 1; s -= 1) {
                 const all = rows.filter(function (r) { return r.rating === s; }).length;
                 const com = withComment.filter(function (r) { return r.rating === s; }).length;
-                const pct = rows.length ? Math.round(all * 100 / rows.length) : 0;
                 const row = textEl("div", "rv-row", "");
                 row.appendChild(textEl("span", "rv-lvl", s + " ★"));
                 const bar = textEl("span", "rv-bar", "");
@@ -2626,24 +2699,25 @@ if (document.getElementById("rv-stats") && ACTIVE_TITLE) {
                 bar.appendChild(light);
                 bar.appendChild(dark);
                 row.appendChild(bar);
-                row.appendChild(textEl("span", "rv-pct", pct + "%"));
+                row.appendChild(textEl("span", "rv-pct", (rows.length ? Math.round(all * 100 / rows.length) : 0) + "%"));
                 row.appendChild(textEl("span", "rv-cnt", String(all)));
                 box.appendChild(row);
             }
             showAverage();
             const list = rows.filter(function (r) { return onlyComments ? !!r.body : true; }).sort(function (a, b) {
                 if (!!a.mine !== !!b.mine) { return a.mine ? -1 : 1; }
-                if (sortBy === "best" && a.rating !== b.rating) { return b.rating - a.rating; }
+                if (sortBy === "best" && a.likes.length !== b.likes.length) { return b.likes.length - a.likes.length; }
                 return (b.ts || 0) - (a.ts || 0);
             });
             const out = document.getElementById("rv-list");
             out.textContent = "";
             if (!list.length) { out.appendChild(textEl("p", "d-empty", onlyComments ? "No comments yet." : "No ratings yet.")); }
+            const me = myId();
             list.forEach(function (r) {
                 const card = textEl("div", "rv-card", "");
                 const head = textEl("div", "rv-card-head", "");
-                head.appendChild(textEl("span", "rv-card-name", r.mine ? (getProfile().name || "Reader") : (r.name || "Reader")));
-                if (r.ts) { head.appendChild(textEl("span", "rv-card-date", new Date(r.ts).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }))); }
+                head.appendChild(nameLink(r.uid, r.mine ? (myName() || r.name || "Reader") : (r.name || "Reader")));
+                if (r.ts) { head.appendChild(textEl("span", "rv-card-date", pretty(r.ts))); }
                 card.appendChild(head);
                 card.appendChild(textEl("div", "rv-card-stars", starText(r.rating)));
                 if (r.body) {
@@ -2659,20 +2733,33 @@ if (document.getElementById("rv-stats") && ACTIVE_TITLE) {
                         card.appendChild(more);
                     }
                 }
-                if (!r.mine) {
-                    const rep = textEl("button", "rv-report", "Report");
+                if (r.id) {
+                    const actions = textEl("div", "rv-actions", "");
+                    const like = textEl("button", "rv-act" + (me && r.likes.indexOf(me) >= 0 ? " on" : ""), "👍 " + r.likes.length);
+                    like.type = "button";
+                    like.addEventListener("click", function () { toggleLike(r); });
+                    const rep = textEl("button", "rv-act", r.replies.length ? "View " + r.replies.length + (r.replies.length === 1 ? " reply" : " replies") : "Reply");
                     rep.type = "button";
-                    rep.addEventListener("click", function () {
-                        if (rep.disabled || !window.SUPABASE) { return; }
-                        rep.disabled = true;
-                        rep.textContent = "Reported";
-                        fetch(window.SUPABASE.url + "/rest/v1/reports", {
-                            method: "POST",
-                            headers: { apikey: window.SUPABASE.key, "Content-Type": "application/json" },
-                            body: JSON.stringify({ title_id: id, reason: "Bad review or comment", note: ("user " + (r.uid || "?") + ": " + (r.body || "")).slice(0, 300) })
-                        }).catch(function () {});
-                    });
-                    card.appendChild(rep);
+                    rep.addEventListener("click", function () { openReplies[r.id] = !openReplies[r.id]; draw(); });
+                    actions.appendChild(like);
+                    actions.appendChild(rep);
+                    if (!r.mine) {
+                        const report = textEl("button", "rv-report", "Report");
+                        report.type = "button";
+                        report.addEventListener("click", function () {
+                            if (report.disabled || !window.SUPABASE) { return; }
+                            report.disabled = true;
+                            report.textContent = "Reported";
+                            fetch(window.SUPABASE.url + "/rest/v1/reports", {
+                                method: "POST",
+                                headers: { apikey: window.SUPABASE.key, "Content-Type": "application/json" },
+                                body: JSON.stringify({ title_id: id, reason: "Bad review or comment", note: ("user " + (r.uid || "?") + ": " + (r.body || "")).slice(0, 300) })
+                            }).catch(function () {});
+                        });
+                        actions.appendChild(report);
+                    }
+                    card.appendChild(actions);
+                    if (openReplies[r.id]) { card.appendChild(replyBlock(r)); }
                 }
                 out.appendChild(card);
             });
@@ -2734,7 +2821,7 @@ if (document.getElementById("rv-stats") && ACTIVE_TITLE) {
             note.textContent = "Saved.";
             load();
             if (isSignedIn() && window.SUPABASE) {
-                sbUser("POST", "reviews?on_conflict=title_id,user_id", { title_id: id, rating: entry.rating, body: entry.body || null }, "resolution=merge-duplicates").catch(function () {});
+                sbUser("POST", "reviews?on_conflict=title_id,user_id", { title_id: id, rating: entry.rating, body: entry.body || null }, "resolution=merge-duplicates").then(function () { if (online()) { load(); } }).catch(function () {});
             }
         });
 
@@ -2753,28 +2840,45 @@ if (document.getElementById("rv-stats") && ACTIVE_TITLE) {
 
         function load() {
             const own = mine();
-            const fromLocal = own ? [{ rating: own.rating, body: own.body, ts: own.ts, mine: true }] : [];
-            rows = fromLocal;
+            rows = own ? [{ id: null, rating: own.rating, body: own.body, ts: own.ts, mine: true, likes: [], replies: [] }] : [];
             draw();
-            if (window.SUPABASE && window.TITLES_SOURCE === "server") {
-                fetch(window.SUPABASE.url + "/rest/v1/reviews?title_id=eq." + encodeURIComponent(id) + "&select=rating,body,created_at,user_id", { headers: { apikey: window.SUPABASE.key } })
-                    .then(function (r) { return r.ok ? r.json() : null; })
-                    .then(function (data) {
-                        if (!data) { return; }
-                        const session = currentSession();
-                        const me = session && session.user ? session.user.id : null;
-                        const own2 = mine();
-                        rows = data.map(function (r) {
-                            const isMine = !!me && r.user_id === me;
-                            return { rating: r.rating, body: r.body, uid: r.user_id, ts: isMine && own2 && own2.ts ? own2.ts : Date.parse(r.created_at) || 0, mine: isMine };
-                        });
-                        draw();
-                    })
-                    .catch(function () {});
-            }
+            if (!online()) { return; }
+            const select = "id,rating,body,created_at,updated_at,user_id,profiles(username),review_likes(user_id),review_replies(id,user_id,body,created_at,updated_at,profiles(username))";
+            fetch(window.SUPABASE.url + "/rest/v1/reviews?title_id=eq." + encodeURIComponent(id) + "&select=" + encodeURIComponent(select), { headers: { apikey: window.SUPABASE.key } })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (data) {
+                    if (!data) { return; }
+                    const me = myId();
+                    rows = data.map(function (r) {
+                        return {
+                            id: r.id,
+                            rating: r.rating,
+                            body: r.body,
+                            uid: r.user_id,
+                            name: r.profiles ? r.profiles.username : "",
+                            ts: Date.parse(r.updated_at || r.created_at) || 0,
+                            mine: !!me && r.user_id === me,
+                            likes: (r.review_likes || []).map(function (l) { return l.user_id; }),
+                            replies: (r.review_replies || []).map(function (p) {
+                                return { id: p.id, uid: p.user_id, name: p.profiles ? p.profiles.username : "Reader", body: p.body, ts: Date.parse(p.updated_at || p.created_at) || 0, mine: !!me && p.user_id === me };
+                            })
+                        };
+                    });
+                    draw();
+                })
+                .catch(function () {});
         }
 
         setup();
         load();
     })();
+}
+
+/* Keep the profile name on your account so other readers see it */
+function pushProfileName() {
+    const session = currentSession();
+    if (!isSignedIn() || !window.SUPABASE || !session || !session.user) { return; }
+    const name = getProfile().name;
+    if (!name) { return; }
+    sbUser("PATCH", "profiles?id=eq." + session.user.id, { username: name }).catch(function () {});
 }

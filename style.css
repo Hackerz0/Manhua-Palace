@@ -2890,3 +2890,12 @@ select.pf-input{
 :root[data-theme="light"]:not([data-accent]) .d-tab.active{
   color:#141414;
 }
+
+.rv-actions{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.rv-act{background:none;border:1px solid #8885;color:inherit;border-radius:8px;padding:4px 10px;font:inherit;font-size:14px;cursor:pointer}
+.rv-act.on{border-color:var(--accent-1,#3b82f6);color:var(--accent-1,#3b82f6)}
+.rv-actions .rv-report{margin:0 0 0 auto}
+.rv-replies{margin-top:8px;padding-left:10px;border-left:2px solid #8884;display:flex;flex-direction:column;gap:8px}
+.rv-reply-form{display:flex;gap:6px}
+.rv-reply-form input{flex:1;min-width:0;border-radius:8px;border:1px solid #8884;background:transparent;color:inherit;padding:6px 8px;font:inherit}
+a.rv-card-name{color:inherit;text-decoration:underline}
