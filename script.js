@@ -635,6 +635,7 @@ function loadData(key, fallback) {
     }
 }
 
+const ACCOUNT_KEYS = ["mp_history", "mp_stats", "mp_progress", "mp_lib_meta", "mp_folders"];
 function saveData(key, value) {
     try {
         localStorage.setItem(key, JSON.stringify(value));
@@ -648,7 +649,6 @@ function saveData(key, value) {
         scheduleDataSync();
     }
 }
-const ACCOUNT_KEYS = ["mp_history", "mp_stats", "mp_progress", "mp_lib_meta", "mp_folders"];
 
 const BASE_CATS = [["all", "All"], ["reading", "Reading"], ["later", "Read Later"], ["completed", "Completed"], ["trash", "Trash"]];
 function getLibrary() {
