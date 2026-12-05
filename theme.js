@@ -3,12 +3,15 @@
     var THEMES = ["grey", "dark", "light", "system"];
     var media = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
 
+    /* No choice saved yet: follow the device if it can tell us, otherwise Light */
+    var FIRST_THEME = media && media.media !== "not all" ? "system" : "light";
+
     function savedTheme() {
         try {
             var settings = JSON.parse(localStorage.getItem("mp_settings") || "{}");
-            return THEMES.indexOf(settings.theme) >= 0 ? settings.theme : "grey";
+            return THEMES.indexOf(settings.theme) >= 0 ? settings.theme : FIRST_THEME;
         } catch (error) {
-            return "grey";
+            return FIRST_THEME;
         }
     }
 

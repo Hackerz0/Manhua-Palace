@@ -657,7 +657,7 @@ function getSettings() {
     return {
         remember: saved.remember !== false,
         width: saved.width === "medium" ? "medium" : "full",
-        theme: ["grey", "dark", "light", "system"].includes(saved.theme) ? saved.theme : "grey",
+        theme: ["grey", "dark", "light", "system"].includes(saved.theme) ? saved.theme : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").media !== "not all" ? "system" : "light"),
         readerType: saved.readerType === "single" ? "single" : "infinite",
         accent: ["blue", "green", "purple", "red", "orange"].includes(saved.accent) ? saved.accent : ""
     };
@@ -2888,3 +2888,16 @@ function pushProfileName() {
     if (!name) { return; }
     sbUser("PATCH", "profiles?id=eq." + session.user.id, { username: name }).catch(function () {});
 }
+
+/* Send your profile name to your account once per name, so other readers see it instead of the email name */
+(function () {
+    try {
+        const name = getProfile().name;
+        if (!name || !isSignedIn() || localStorage.getItem("mp_name_pushed") === name) { return; }
+        const session = currentSession();
+        if (!session || !session.user || !window.SUPABASE) { return; }
+        sbUser("PATCH", "profiles?id=eq." + session.user.id, { username: name })
+            .then(function () { localStorage.setItem("mp_name_pushed", name); })
+            .catch(function () {});
+    } catch (error) { /* ignore */ }
+})();
