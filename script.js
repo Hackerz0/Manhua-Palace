@@ -2307,10 +2307,10 @@ if (creatorForm) {
     function check() {
         const list = [];
         const val = function (id) { return document.getElementById(id).value.trim(); };
-        const needsArtist = document.getElementById("cr-license").value === "I have the creator's permission";
+        const needsArtist = document.getElementById("cr-license").value !== "I made it and I own it";
         document.getElementById("cr-artist-box").hidden = !needsArtist;
         if (!val("cr-title")) { list.push("Add a title."); }
-        if (needsArtist && !val("cr-artist")) { list.push("Write the artist's name."); }
+        if (needsArtist && !val("cr-artist")) { list.push("Write the creator's name."); }
         if (chosen.size === 0) { list.push("Pick at least one genre."); }
         if (val("cr-summary").length < 20) { list.push("Write a summary of at least 20 letters."); }
         const cover = document.getElementById("cr-cover").files;
@@ -2343,7 +2343,7 @@ if (creatorForm) {
         if (!session || !session.user) { return; }
         const uid = session.user.id;
         const who = getProfile().name || (session.user.email || "").split("@")[0] || "Reader";
-        const needsArtist = val("cr-license") === "I have the creator's permission";
+        const needsArtist = val("cr-license") !== "I made it and I own it";
         const slug = (val("cr-title").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "series") + "-" + Math.random().toString(36).slice(2, 6);
         const cover = document.getElementById("cr-cover").files[0];
         const pages = sortedFiles(document.getElementById("cr-pages").files);
