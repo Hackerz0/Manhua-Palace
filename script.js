@@ -2274,7 +2274,9 @@ if (new URLSearchParams(window.location.search).get("sbtest") && window.sbGet) {
 const creatorForm = document.getElementById("cr-form");
 if (creatorForm) {
     const MIN_PAGES = 10;
-    const MAX_FILE_BYTES = 10 * 1024 * 1024;
+    const MAX_PAGES = 80;
+    const MAX_PAGE_BYTES = 2 * 1024 * 1024;
+    const MAX_COVER_BYTES = 1024 * 1024;
     const OK_TYPES = ["image/webp", "image/jpeg", "image/png"];
     const GENRES = ["Action", "Adventure", "Comedy", "Drama", "Fantasy", "Full Color", "Historical", "Horror", "Isekai", "Martial Arts", "Mystery", "Psychological", "Romance", "School Life", "Sci-Fi", "Slice of Life", "Sports", "Supernatural", "Tragedy", "Wuxia", "Xianxia", "Xuanhuan"];
     const chosen = new Set();
@@ -2298,8 +2300,8 @@ if (creatorForm) {
         genreBox.appendChild(chip);
     });
 
-    function badFiles(list) {
-        return Array.from(list).filter(function (f) { return OK_TYPES.indexOf(f.type) === -1 || f.size > MAX_FILE_BYTES; });
+    function badFiles(list, limit) {
+        return Array.from(list).filter(function (f) { return OK_TYPES.indexOf(f.type) === -1 || f.size > limit; });
     }
 
     function check() {
@@ -2313,11 +2315,12 @@ if (creatorForm) {
         if (val("cr-summary").length < 20) { list.push("Write a summary of at least 20 letters."); }
         const cover = document.getElementById("cr-cover").files;
         if (cover.length !== 1) { list.push("Add one cover image."); }
-        else if (badFiles(cover).length) { list.push("The cover must be WebP, JPG or PNG, up to 10 MB."); }
+        else if (badFiles(cover, MAX_COVER_BYTES).length) { list.push("The cover must be WebP, JPG or PNG, up to 1 MB."); }
         const pages = document.getElementById("cr-pages").files;
         document.getElementById("cr-page-count").textContent = pages.length + (pages.length === 1 ? " page" : " pages") + " added";
         if (pages.length < MIN_PAGES) { list.push("Chapter 1 needs at least " + MIN_PAGES + " pages (you added " + pages.length + ")."); }
-        else if (badFiles(pages).length) { list.push("Every page must be WebP, JPG or PNG, up to 10 MB."); }
+        else if (pages.length > MAX_PAGES) { list.push("A chapter can have at most " + MAX_PAGES + " pages."); }
+        else if (badFiles(pages, MAX_PAGE_BYTES).length) { list.push("Every page must be WebP, JPG or PNG, up to 2 MB."); }
         if (!document.getElementById("cr-rights").checked) { list.push("Confirm that you own this work or have permission."); }
         problems.textContent = "";
         list.forEach(function (text) {
@@ -2334,12 +2337,144 @@ if (creatorForm) {
     creatorForm.addEventListener("change", check);
     creatorForm.addEventListener("submit", function (event) {
         event.preventDefault();
-        if (!submit.disabled) {
-            showToast("Sending uploads is not connected yet.");
-        }
+        if (submit.disabled) { return; }
+        const val = function (id) { return document.getElementById(id).value.trim(); };
+        const session = currentSession();
+        if (!session || !session.user) { return; }
+        const uid = session.user.id;
+        const who = getProfile().name || (session.user.email || "").split("@")[0] || "Reader";
+        const needsArtist = val("cr-license") === "I have the creator's permission";
+        const slug = (val("cr-title").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "series") + "-" + Math.random().toString(36).slice(2, 6);
+        const cover = document.getElementById("cr-cover").files[0];
+        const pages = sortedFiles(document.getElementById("cr-pages").files);
+        submit.disabled = true;
+        const progress = function (done, total) { submit.textContent = "Uploading " + done + " of " + total + "..."; };
+        const total = pages.length + 1;
+        uploadToStorage(uid + "/" + slug + "/cover" + fileExt(cover), cover).then(function (coverUrl) {
+            progress(1, total);
+            return uploadPages(uid + "/" + slug + "/ch-1", pages, function (n) { progress(n + 1, total); }).then(function (urls) {
+                return sbUser("POST", "titles", {
+                    id: slug, name: val("cr-title"), type: val("cr-type"), status: val("cr-status"),
+                    author: who, artist: needsArtist ? val("cr-artist") : who,
+                    released: String(new Date().getFullYear()), genres: Array.from(chosen), summary: val("cr-summary"),
+                    license: val("cr-license"), source: val("cr-source") || null, cover: coverUrl,
+                    approved: false, uploaded_by: uid
+                }, "return=minimal").then(function () {
+                    return sbUser("POST", "chapters", { title_id: slug, number: 1, title: "Chapter 1", pages: urls }, "return=minimal");
+                });
+            });
+        }).then(function () {
+            showToast("Sent! We will check it before it goes live.");
+            creatorForm.reset();
+            chosen.clear();
+            genreBox.querySelectorAll(".rep-reason").forEach(function (chip) { chip.classList.remove("active"); chip.setAttribute("aria-pressed", "false"); });
+            submit.textContent = "Submit for approval";
+            check();
+            loadMyUploads();
+        }).catch(function (error) {
+            submit.textContent = "Submit for approval";
+            problems.textContent = "";
+            const line = document.createElement("li");
+            line.textContent = "Upload failed: " + error.message;
+            problems.appendChild(line);
+            check();
+        });
     });
     check();
 }
+
+/* ---------- Creator uploads: storage helpers and "My uploads" ---------- */
+function fileExt(file) { return file.type === "image/webp" ? ".webp" : (file.type === "image/png" ? ".png" : ".jpg"); }
+function sortedFiles(list) {
+    return Array.from(list).sort(function (a, b) { return a.name.localeCompare(b.name, undefined, { numeric: true }); });
+}
+function uploadToStorage(path, file) {
+    const session = currentSession();
+    if (!session) { return Promise.reject(new Error("Not signed in")); }
+    return fetch(window.SUPABASE.url + "/storage/v1/object/comics/" + path, {
+        method: "POST",
+        headers: { apikey: window.SUPABASE.key, Authorization: "Bearer " + session.access_token, "Content-Type": file.type, "x-upsert": "false" },
+        body: file
+    }).then(function (response) {
+        if (!response.ok) { return response.text().then(function (t) { throw new Error("Storage answered " + response.status + " " + t.slice(0, 120)); }); }
+        return window.SUPABASE.url + "/storage/v1/object/public/comics/" + path;
+    });
+}
+/* Upload pages one by one, in order. Returns the list of public addresses. */
+function uploadPages(folder, files, onEach) {
+    const urls = [];
+    let chain = Promise.resolve();
+    files.forEach(function (file, index) {
+        chain = chain.then(function () {
+            const name = String(index + 1).padStart(3, "0") + fileExt(file);
+            return uploadToStorage(folder + "/" + name, file).then(function (url) { urls.push(url); onEach(index + 1); });
+        });
+    });
+    return chain.then(function () { return urls; });
+}
+
+function loadMyUploads() {
+    const box = document.getElementById("cr-mine");
+    const session = currentSession();
+    if (!box || !isSignedIn() || !session || !session.user) { return; }
+    sbUser("GET", "titles?uploaded_by=eq." + session.user.id + "&select=id,name,approved,views,chapters(number)&order=added.desc").then(function (rows) {
+        if (!rows || !rows.length) { return; }
+        box.textContent = "";
+        rows.forEach(function (row) {
+            const card = document.createElement("div");
+            card.className = "pf-box";
+            const title = document.createElement("p");
+            const bold = document.createElement("b");
+            bold.textContent = row.name;
+            title.appendChild(bold);
+            card.appendChild(title);
+            const info = document.createElement("p");
+            info.className = "note";
+            info.textContent = (row.approved ? "Live" : "Waiting for approval") + " · " + row.chapters.length + (row.chapters.length === 1 ? " chapter" : " chapters") + " · " + (row.views || 0) + " views";
+            card.appendChild(info);
+            const next = row.chapters.reduce(function (m, c) { return Math.max(m, c.number); }, 0) + 1;
+            const picker = document.createElement("input");
+            picker.type = "file";
+            picker.className = "pf-input";
+            picker.multiple = true;
+            picker.accept = "image/webp,image/jpeg,image/png";
+            const go = document.createElement("button");
+            go.type = "button";
+            go.className = "page-btn";
+            go.textContent = "Add chapter " + next;
+            go.disabled = true;
+            const msg = document.createElement("p");
+            msg.className = "note";
+            picker.addEventListener("change", function () {
+                const files = Array.from(picker.files);
+                const bad = files.filter(function (f) { return ["image/webp", "image/jpeg", "image/png"].indexOf(f.type) === -1 || f.size > 2 * 1024 * 1024; });
+                msg.textContent = files.length + " pages added";
+                go.disabled = !(files.length >= 10 && files.length <= 80 && !bad.length);
+                if (files.length && files.length < 10) { msg.textContent += ". At least 10 pages are needed."; }
+                if (files.length > 80) { msg.textContent += ". At most 80 pages."; }
+                if (bad.length) { msg.textContent += ". Pages must be WebP, JPG or PNG, up to 2 MB."; }
+            });
+            go.addEventListener("click", function () {
+                const files = sortedFiles(picker.files);
+                go.disabled = true;
+                uploadPages(session.user.id + "/" + row.id + "/ch-" + next, files, function (n) { msg.textContent = "Uploading " + n + " of " + files.length + "..."; }).then(function (urls) {
+                    return sbUser("POST", "chapters", { title_id: row.id, number: next, title: "Chapter " + next, pages: urls }, "return=minimal");
+                }).then(function () {
+                    showToast("Chapter " + next + " added.");
+                    loadMyUploads();
+                }).catch(function (error) {
+                    msg.textContent = "Upload failed: " + error.message;
+                    go.disabled = false;
+                });
+            });
+            card.appendChild(picker);
+            card.appendChild(go);
+            card.appendChild(msg);
+            box.appendChild(card);
+        });
+    }).catch(function () {});
+}
+if (document.getElementById("cr-mine")) { loadMyUploads(); }
 
 /* ---------- Sign up, log in and log out (Supabase Auth) ---------- */
 function authRequest(path, body, token) {
