@@ -2258,7 +2258,10 @@ if (creatorForm) {
     function check() {
         const list = [];
         const val = function (id) { return document.getElementById(id).value.trim(); };
+        const needsArtist = document.getElementById("cr-license").value === "I have the creator's permission";
+        document.getElementById("cr-artist-box").hidden = !needsArtist;
         if (!val("cr-title")) { list.push("Add a title."); }
+        if (needsArtist && !val("cr-artist")) { list.push("Write the artist's name."); }
         if (chosen.size === 0) { list.push("Pick at least one genre."); }
         if (val("cr-summary").length < 20) { list.push("Write a summary of at least 20 letters."); }
         const cover = document.getElementById("cr-cover").files;

@@ -2919,3 +2919,22 @@ a.rv-card-name{color:inherit;text-decoration:underline}
   color:var(--text);
   border-color:var(--line);
 }
+
+/* Selected genre chips keep the page colours and get a clear border */
+.rep-reason.active{
+  color:var(--ui-text);
+  background:var(--ui-card);
+  border:2px solid var(--ui-text);
+  padding:7px 11px;
+}
+:is([data-theme="dark"],[data-theme="light"]) .rep-reason{
+  background-color:var(--card);
+  color:var(--text);
+  border-color:var(--line);
+}
+:is([data-theme="dark"],[data-theme="light"]) .rep-reason.active{
+  background:var(--card);
+  color:var(--text);
+  border:2px solid var(--accent-1, var(--text));
+  padding:7px 11px;
+}
