@@ -726,6 +726,20 @@ function resumeFor(id) {
     return { ch: ch, total: item.chapters.length };
 }
 
+/* Send a row to a public table (reports, messages). Signed-in people send as themselves, guests send anonymously. */
+function sendToServer(table, row) {
+    if (!window.SUPABASE) { return Promise.reject(new Error("No server")); }
+    if (isSignedIn()) { return sbUser("POST", table, row, "return=minimal"); }
+    return fetch(window.SUPABASE.url + "/rest/v1/" + table, {
+        method: "POST",
+        headers: { apikey: window.SUPABASE.key, "Content-Type": "application/json", Prefer: "return=minimal" },
+        body: JSON.stringify(row)
+    }).then(function (response) {
+        if (!response.ok) { throw new Error("Server answered " + response.status); }
+        return null;
+    });
+}
+
 /* ---------- Library page ---------- */
 
 function getFolders() {
@@ -2016,6 +2030,8 @@ if (document.getElementById("reader-bar")) {
             time: new Date().toISOString()
         });
         saveData("mp_reports", list.slice(-50));
+        sendToServer("reports", { title_id: ACTIVE_TITLE.id, chapter: ACTIVE_CHAPTER.number, reason: chosenReason.slice(0, 100), note: reportNote.value.trim().slice(0, 300) || null })
+            .catch(function () { showToast("Report saved on this device only. Could not reach the server."); });
         showMoreView("done");
     });
 
@@ -2086,8 +2102,12 @@ if (document.getElementById("details-report-btn")) {
         const list = Array.isArray(saved) ? saved : [];
         list.push({ title: ACTIVE_TITLE.id, reason: dChosen, note: dNote.value.trim().slice(0, 300), time: new Date().toISOString() });
         saveData("mp_reports", list.slice(-50));
+        const sendReason = dChosen.slice(0, 100);
+        const sendNote = dNote.value.trim().slice(0, 300) || null;
         closeDetailsReport();
-        showToast("Report saved on this device.");
+        sendToServer("reports", { title_id: ACTIVE_TITLE.id, chapter: null, reason: sendReason, note: sendNote })
+            .then(function () { showToast("Report sent. Thank you."); })
+            .catch(function () { showToast("Report saved on this device only. Could not reach the server."); });
     });
 }
 
@@ -3004,3 +3024,30 @@ function scheduleDataSync() {
 
 /* On every page: bring your progress from the account to this device */
 syncAccountData(true).catch(function () {});
+
+/* ---------- Contact form: sends the message to the site owner ---------- */
+const contactForm = document.querySelector(".contact-form");
+if (contactForm) {
+    const status = document.getElementById("contact-status");
+    const sendBtn = contactForm.querySelector("button");
+    contactForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        const name = document.getElementById("contact-name").value.trim().slice(0, 100);
+        const email = document.getElementById("contact-email").value.trim().slice(0, 200);
+        const body = document.getElementById("contact-message").value.trim();
+        if (!body) { status.textContent = "Write a message first."; return; }
+        if (body.length > 2000) { status.textContent = "The message is too long (2000 letters at most)."; return; }
+        if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { status.textContent = "That email does not look right."; return; }
+        const last = Number(loadData("mp_contact_time", 0)) || 0;
+        if (Date.now() - last < 30000) { status.textContent = "Please wait a little before sending another message."; return; }
+        sendBtn.disabled = true;
+        status.textContent = "Sending...";
+        sendToServer("messages", { name: name || null, email: email || null, body: body }).then(function () {
+            saveData("mp_contact_time", Date.now());
+            contactForm.reset();
+            status.textContent = "Message sent. Thank you!";
+        }).catch(function () {
+            status.textContent = "Could not send. Please try again later.";
+        }).then(function () { sendBtn.disabled = false; });
+    });
+}
